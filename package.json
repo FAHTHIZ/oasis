@@ -163,8 +163,8 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.8",
-    "lucide-static": "1.76.0",
-    "oxlint": "^1.94.0",
+    "lucide-static": "1.86.0",
+    "oxlint": "^1.96.0",
     "sucrase": "3.35.1"
   },
   "author": {
