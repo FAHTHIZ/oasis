@@ -162,9 +162,9 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "fake-indexeddb": "6.2.8",
-    "lucide-static": "1.76.0",
-    "oxlint": "^1.94.0",
+    "fake-indexeddb": "6.2.9",
+    "lucide-static": "1.89.0",
+    "oxlint": "^1.97.0",
     "sucrase": "3.35.1"
   },
   "author": {
