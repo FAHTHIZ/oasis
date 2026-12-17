@@ -143,6 +143,22 @@ test('eval suite validation requires no-op failure and reference-patch success',
   assert.equal(report.results[0].referenceExitCode, 0);
 });
 
+test('oasis eval --validate prints each task as it is checked, then the summary', async (t) => {
+  const tmp = await temporaryDirectory();
+  t.after(() => rm(tmp, { recursive: true, force: true }));
+  const tasksDir = path.join(tmp, 'tasks');
+  await mkdir(tasksDir);
+  await createFixtureTask(tasksDir, 'streamed-task');
+  const writes = [];
+  const output = { write(value) { writes.push(String(value)); } };
+  const result = await runEvalCommand(['--validate'], { tasksDir, env: { ...process.env }, output });
+  assert.equal(result.ok, true, writes.join(''));
+  assert.match(writes[0], /^OASIS eval suite validation/);
+  assert.match(writes[1], /^  PASS streamed-task/);
+  assert.match(writes[2], /^Validated 1 task\(s\): 1 passed, 0 failed\./);
+  assert.equal(writes.join('').match(/PASS streamed-task/g).length, 1);
+});
+
 test('eval negative control passes only when unchanged snapshots stay below the strict 10% threshold', async (t) => {
   const tmp = await temporaryDirectory();
   t.after(() => rm(tmp, { recursive: true, force: true }));
