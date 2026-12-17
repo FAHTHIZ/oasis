@@ -95,7 +95,11 @@ export function selectDialog({ input = process.stdin, output = process.stdout, o
         // Up over the option rows and the question, clear to the end of the screen.
         output.write('\r\x1b[' + (drawn + above) + 'A\x1b[J' + (color ? '\x1b[2m' : '') + summary + (color ? '\x1b[22m' : '') + '\r\n');
       } else {
-        output.write('\r\x1b[2K' + (chosen ? (color ? '\x1b[2m' : '') + '→ ' + chosen.label + (color ? '\x1b[22m' : '') : '') + '\r\n');
+        // The cursor is on the footer line: go up over the option rows and
+        // clear them, so a long picker (such as /model's 400+ models) leaves
+        // one "→ choice" line in the scrollback instead of its last window.
+        const up = drawn && screenRows && drawn + 1 < screenRows ? '\x1b[' + drawn + 'A\x1b[J' : '\x1b[2K';
+        output.write('\r' + up + (chosen ? (color ? '\x1b[2m' : '') + '→ ' + chosen.label + (color ? '\x1b[22m' : '') : '') + '\r\n');
       }
       resolve(value);
     };
