@@ -442,6 +442,9 @@ export async function validateEvaluationSuite(options = {}) {
     } finally {
       if (tempRoot) await rm(tempRoot, { recursive: true, force: true }).catch(() => {});
     }
+    // Each task runs its verifier twice; with 60 tasks that is minutes, so the
+    // CLI prints every result as it lands instead of all of them at the end.
+    if (typeof options.onResult === 'function') options.onResult(results[results.length - 1], results.length, dirs.length);
   }
   return { ok: results.length > 0 && results.every((result) => result.ok), total: results.length, results };
 }
@@ -1494,10 +1497,14 @@ async function saveResults(results, metadata, options = {}) {
   return pathName;
 }
 
-function printValidation(report, output = process.stdout) {
-  output.write('OASIS eval suite validation\n');
-  for (const result of report.results) {
-    output.write((result.ok ? '  PASS ' : '  FAIL ') + result.id + (result.category ? ' [' + result.category + '/' + (result.difficulty || 'unspecified') + ']' : '') + (result.error ? ': ' + result.error : '') + '\n');
+function validationLine(result) {
+  return (result.ok ? '  PASS ' : '  FAIL ') + result.id + (result.category ? ' [' + result.category + '/' + (result.difficulty || 'unspecified') + ']' : '') + (result.error ? ': ' + result.error : '') + '\n';
+}
+
+function printValidation(report, output = process.stdout, { streamed = false } = {}) {
+  if (!streamed) {
+    output.write('OASIS eval suite validation\n');
+    for (const result of report.results) output.write(validationLine(result));
   }
   output.write('Validated ' + report.results.length + ' task(s): ' + report.results.filter((item) => item.ok).length + ' passed, ' + report.results.filter((item) => !item.ok).length + ' failed.\n');
   if (report.error) output.write(report.error + '\n');
@@ -1569,8 +1576,9 @@ export async function runEvalCommand(args = [], options = {}) {
   }
 
   if (config.validate) {
-    const report = await validateEvaluationSuite({ tasksDir, env, snapshotsDir: options.snapshotsDir });
-    printValidation(report, output);
+    output.write('OASIS eval suite validation (each task: its check must fail before and pass after the reference patch)\n');
+    const report = await validateEvaluationSuite({ tasksDir, env, snapshotsDir: options.snapshotsDir, onResult: (result) => output.write(validationLine(result)) });
+    printValidation(report, output, { streamed: true });
     return { ok: report.ok, report };
   }
 

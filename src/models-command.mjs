@@ -118,7 +118,7 @@ async function freeModelsCommand(args, { root, env, stdout, stderr, fetchImpl, m
   if (found.models.some((model) => model.cooldown)) notes.push('Models out of quota are listed last; oasis quota shows the record.');
   if (found.errors.length) notes.push('Not checked: ' + found.errors.join('; ') + '.');
   if (!found.ollama && !args.includes('--cloud-only')) notes.push('Ollama is not running here; a local model has no daily limit and keeps your data on this computer.');
-  if (!openrouterKey && found.models.some((model) => model.source === 'openrouter')) notes.push('OpenRouter free models need a free account key in OPENROUTER_API_KEY (openrouter.ai/keys); free use is limited per day. For no account at all, oasis setup offers a free model that needs no key.');
+  if (!openrouterKey && found.models.some((model) => model.source === 'openrouter')) notes.push('OpenRouter free models need a free account key in OPENROUTER_API_KEY (openrouter.ai/keys); free use is limited per day. For no account at all, oasis connect free sets up a free model that needs no key.');
   if (applied) notes.push(applied.added.length ? 'Added to your fallback chain (settings fallbackModel): ' + applied.added.join(', ') + '.' : 'Your fallback chain already has these models.');
   else notes.push('oasis models free --apply adds the best three to your fallback chain; --zero-budget then uses only free routes.');
   stdout.write(notes.join('\n') + '\n');

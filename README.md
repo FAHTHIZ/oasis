@@ -167,6 +167,7 @@ Then, in any folder you want it to work in:
 
 ```sh
 oasis connect        # 1. paste an API key, a model link or a local server address
+                     #    (no key yet? oasis connect free uses a free model that needs none)
 oasis                # 2. work in the terminal
 oasis web --open     #    …or open the web app on this folder
 ```
