@@ -973,7 +973,7 @@ export async function runBuiltinCommand(name, argument, state) {
         : '';
       const sideNote = Number(u.sideCostUSD || 0) > 0 ? ' Includes ' + formatUsd(u.sideCostUSD) + ' for compaction summaries and advisor calls.' : '';
       const estimatedNote = Number(u.estimatedRequests || 0) > 0 ? ' ' + formatNumber(u.estimatedRequests) + ' request(s) had no provider usage report, so their tokens are estimated from text length.' : '';
-      return { output: 'Session usage: ' + formatNumber(u.totalTokens) + ' tokens (' + formatNumber(u.inputTokens) + ' input, ' + formatNumber(u.outputTokens) + ' output) across ' + u.requests + ' model requests and ' + u.turns + ' turns.' + money + cacheNote + sideNote + estimatedNote + routingNote };
+      return { output: 'Session usage: ' + formatNumber(u.totalTokens) + ' tokens (' + formatNumber(u.inputTokens) + ' input, ' + formatNumber(u.outputTokens) + ' output) across ' + u.requests + ' model request' + (u.requests === 1 ? '' : 's') + ' and ' + u.turns + ' turn' + (u.turns === 1 ? '' : 's') + '.' + money + cacheNote + sideNote + estimatedNote + routingNote };
     }
 
     case 'routing': {
