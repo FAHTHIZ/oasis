@@ -678,15 +678,19 @@ export function isOasisAuthoredPrompt(content) {
 // What the user typed: '' for an OASIS-authored message, otherwise the text
 // without the reminder blocks and @file contents OASIS appended to it.
 export function userFacingPrompt(content) {
-  let text = String(content || '');
+  let text = String(content || '').replace(LEGACY_CHECK_NOTE, '');
   if (isOasisAuthoredPrompt(text)) return '';
   const attached = text.indexOf('\n\nReferenced files:\n');
   if (attached >= 0) text = text.slice(0, attached);
   return text.replace(/<([a-z]+-[\w-]+|file|untrusted[\w-]*)(?:\s[^>]*)?>[\s\S]*?<\/\1>/gi, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+// Chats saved before the check-memory note was tagged carry it untagged at
+// the start of the first prompt.
+const LEGACY_CHECK_NOTE = /^\s*\[OASIS check memory\][\s\S]*?(?:they are not offered again\.|Look there before changing code\.)\s*/;
+
 export function promptTitle(content, max = 80) {
-  let text = String(content || '');
+  let text = String(content || '').replace(LEGACY_CHECK_NOTE, '');
   const attached = text.indexOf('\n\nReferenced files:\n');
   if (attached >= 0) text = text.slice(0, attached);
   return text.replace(/<([a-z]+-[\w-]+|file|untrusted[\w-]*)(?:\s[^>]*)?>[\s\S]*?<\/\1>/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
