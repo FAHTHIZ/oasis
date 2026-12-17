@@ -6,6 +6,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ### Fixed
 
+- Chats in a repository with remembered check results were all titled "[OASIS check memory] These checks already ran…" in `oasis sessions`, `/resume`, the web app's "Other devices and terminal" list and session search, because the first-turn check note was prepended to the prompt untagged. It is now tagged like the other notes OASIS adds, and chats saved with the old note get their real title back.
 - Terminal: `/model` on a gateway with hundreds of models (Kilo, OpenRouter, OmniRoute) printed every row and pushed the question off screen. Long pickers now scroll in a window that follows the cursor, and typing filters them (Backspace widens, Esc clears the filter, then cancels).
 - `/cost` says "1 model request and 1 turn" instead of "1 model requests and 1 turns", and leaving a chat prints "OASIS session closed.".
 - The free model that needs no key works again. `oasis connect free`, `free` at the first-run prompt and the web app's "try a free model that needs no key" now use the keyless Kilo gateway (`https://api.kilo.ai/api/gateway`, its `:free` models, with backups), and fall back to Pollinations only if Kilo does not answer. Pollinations' anonymous tier answered every tool-calling request with HTTP 400 after about 40 seconds, so the free start failed for everyone.

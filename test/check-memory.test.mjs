@@ -104,3 +104,17 @@ test('end to end: a later session is told the result, and a flip on the same fil
   assert.match(seen[3], /broken by \.flag/);
   assert.match(seen[3], /passed on exactly these files .*now failed/, 'the flip is flagged');
 });
+
+test('the first-turn check note is tagged so it never becomes the chat title', async () => {
+  const { promptTitle, userFacingPrompt } = await import('../src/sessions.mjs');
+  const note = '<check-memory>[OASIS check memory] These checks already ran on exactly the current files in earlier sessions:\n- `npm test`: passed, 2 minutes ago\nYou need not rerun one.</check-memory>';
+  const content = note + '\n\nWhat files are in this folder?';
+  assert.equal(promptTitle(content), 'What files are in this folder?');
+  assert.equal(userFacingPrompt(content), 'What files are in this folder?');
+});
+
+test('chats saved with the old untagged check note get their real title back', async () => {
+  const { promptTitle } = await import('../src/sessions.mjs');
+  const legacy = '[OASIS check memory] These checks already ran on exactly the current files (same commit, same uncommitted and untracked files) in earlier sessions:\n- `node test.js`: passed, 3 minutes ago\nYou need not rerun one just to learn its result, unless something outside the tracked files may have changed (dependencies, environment, services). Any edit makes these results stale, and they are not offered again.\n\nAdd a multiply function';
+  assert.equal(promptTitle(legacy), 'Add a multiply function');
+});
