@@ -6,6 +6,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ### Fixed
 
+- Control room: the This computer card now reads "877 MB of 7.8 GB memory used" instead of the ambiguous "877 MB of 7.8 GB memory".
 - Web app: the Copy button under every message showed an empty box; its icon was missing from the icon sprite because the sprite generator only sees literal `icon('name')` calls. A test now fails on a variable icon name.
 - Chats started with a skill command, such as `/pirate what is 2+2?`, are listed and resumed under what you typed instead of `Use the "pirate" skill for this request. <skill name=…`.
 - `oasis models free` no longer marks every cloud model "needs OPENROUTER_API_KEY" when that key is already set, and it points to the no-key free model in `oasis setup` when it is not.
