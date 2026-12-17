@@ -4005,11 +4005,15 @@ $('input').addEventListener('input', () => {
 });
 connectOnPaste($('input'), 'chat');
 connectOnPaste($('connectInput'), 'welcome');
-// A keyless public endpoint, so a first-time user can try OASIS before getting a key.
-$('connectKeyless').addEventListener('click', (event) => {
+// Keyless public endpoints, so a first-time user can try OASIS before getting
+// a key. Kilo's gateway first (fast, calls tools); Pollinations if it fails.
+const KEYLESS_URLS = ['https://api.kilo.ai/api/gateway', 'https://text.pollinations.ai/openai'];
+$('connectKeyless').addEventListener('click', async (event) => {
   event.preventDefault();
-  $('connectInput').value = 'https://text.pollinations.ai/openai';
-  $('connectForm').requestSubmit();
+  for (const url of KEYLESS_URLS) {
+    $('connectInput').value = url;
+    if (await connectFromText(url, { surface: 'welcome' })) { $('connectInput').value = ''; return; }
+  }
 });
 connectOnPaste($('settingsConnectInput'), 'settings');
 $('settingsConnectButton').addEventListener('click', async () => {
