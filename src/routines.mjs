@@ -493,7 +493,11 @@ async function appendRun(id, record, env) {
   const file = runsFile(id, env);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   await appendFile(file, JSON.stringify(record) + '\n', { mode: 0o600 });
-  try { await pruneHistory(id, env); } catch {}
+  // Prune relative to the run's own clock (the scheduler's `now`), not the
+  // wall clock: a tick driven with an explicit time (tests, catch-up after a
+  // long sleep) must not drop the record it just wrote as "older than 30 days".
+  const at = Date.parse(record.finishedAt || record.startedAt || '');
+  try { await pruneHistory(id, env, Number.isFinite(at) ? at : Date.now()); } catch {}
 }
 
 async function pruneHistory(id, env, now = Date.now()) {

@@ -6,6 +6,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ### Fixed
 
+- Routines: run history is pruned against the run's own time instead of the wall clock, so a scheduler tick with an explicit time (catch-up after the computer slept, tests) no longer drops the record it just wrote as older than the 30-day window. Eight routine tests had started failing for this reason once their fixed dates were more than 30 days old.
 - Chats in a repository with remembered check results were all titled "[OASIS check memory] These checks already ran…" in `oasis sessions`, `/resume`, the web app's "Other devices and terminal" list and session search, because the first-turn check note was prepended to the prompt untagged. It is now tagged like the other notes OASIS adds, and chats saved with the old note get their real title back.
 - Terminal: `/model` on a gateway with hundreds of models (Kilo, OpenRouter, OmniRoute) printed every row and pushed the question off screen. Long pickers now scroll in a window that follows the cursor, and typing filters them (Backspace widens, Esc clears the filter, then cancels).
 - `/cost` says "1 model request and 1 turn" instead of "1 model requests and 1 turns", and leaving a chat prints "OASIS session closed.".
