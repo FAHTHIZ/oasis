@@ -217,3 +217,14 @@ test('a list taller than the terminal scrolls in a window and typing filters it'
   assert.equal((await run(['zzz', '\x1b', '\r'])).value, 'model-0');
   assert.equal((await run(['\x1b'])).value, null);
 });
+
+// Regression: closing /model's 441-model picker left its last 36 rows in the
+// scrollback above "→ Cancel".
+test('closing a picker on a real screen erases its option rows and keeps one result line', async () => {
+  const t = tty();
+  t.output.rows = 40;
+  const done = selectDialog({ input: t.input, output: t.output, options: OPTIONS, env: envWith(), color: false });
+  await tick(); t.input.write('\x1b[B'); await tick(); t.input.write('\r');
+  assert.equal(await done, 'always');
+  assert.ok(t.rendered().endsWith('\r\x1b[3A\x1b[J→ Always\r\n'), JSON.stringify(t.rendered().slice(-40)));
+});
