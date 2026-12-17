@@ -6,6 +6,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ### Fixed
 
+- Web app: the Copy button under every message showed an empty box; its icon was missing from the icon sprite because the sprite generator only sees literal `icon('name')` calls. A test now fails on a variable icon name.
 - Chats started with a skill command, such as `/pirate what is 2+2?`, are listed and resumed under what you typed instead of `Use the "pirate" skill for this request. <skill name=…`.
 - `oasis models free` no longer marks every cloud model "needs OPENROUTER_API_KEY" when that key is already set, and it points to the no-key free model in `oasis setup` when it is not.
 - Routines: run history is pruned against the run's own time instead of the wall clock, so a scheduler tick with an explicit time (catch-up after the computer slept, tests) no longer drops the record it just wrote as older than the 30-day window. Eight routine tests had started failing for this reason once their fixed dates were more than 30 days old.
