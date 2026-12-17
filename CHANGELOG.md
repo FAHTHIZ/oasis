@@ -6,6 +6,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ### Fixed
 
+- Terminal pickers erase their option rows when they close and leave one `→ choice` line, so cancelling `/model` no longer leaves 36 model names in the scrollback.
 - `oasis eval --validate` prints each task's result as it is checked. It used to print nothing until all 59 tasks (two verifier runs each) were done, which takes minutes on a busy computer and looked like a hang.
 - Control room: the This computer card now reads "877 MB of 7.8 GB memory used" instead of the ambiguous "877 MB of 7.8 GB memory".
 - Web app: the Copy button under every message showed an empty box; its icon was missing from the icon sprite because the sprite generator only sees literal `icon('name')` calls. A test now fails on a variable icon name.
