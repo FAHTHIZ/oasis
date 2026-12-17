@@ -53,7 +53,7 @@ export function controlRoomKpis(snapshot) {
     { id: 'waiting', label: 'Waiting for you', value: String(s.waitingForYou || 0), detail: s.waitingForYou ? 'Approvals to answer' : 'No open approvals', tone: s.waitingForYou ? 'waiting' : 'idle' },
     { id: 'environments', label: 'Screens and browsers', value: String(s.environments || 0), detail: 'Open in this server', tone: s.environments ? 'running' : 'idle' },
     { id: 'spend', label: 'Tokens, last ' + (s.hours || 24) + 'h', value: formatTokens(s.tokens), detail: s.costUsd ? formatCost(s.costUsd) + ' estimated' : 'No priced usage', tone: 'idle' },
-    { id: 'machine', label: 'This computer', value: Math.round(load * 100) + '% load', detail: formatBytes(r.memoryTotal - r.memoryFree) + ' of ' + formatBytes(r.memoryTotal) + ' memory', tone: load > 0.9 || used > 0.9 ? 'waiting' : 'idle' }
+    { id: 'machine', label: 'This computer', value: Math.round(load * 100) + '% load', detail: formatBytes(r.memoryTotal - r.memoryFree) + ' of ' + formatBytes(r.memoryTotal) + ' memory used', tone: load > 0.9 || used > 0.9 ? 'waiting' : 'idle' }
   ];
 }
 
