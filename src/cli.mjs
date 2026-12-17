@@ -2899,7 +2899,7 @@ async function interactive(root, autoApprove, persistence = {}) {
     persistence.resumeId = null;
   }
   closeSession(session);
-  stdout.write('\nOasis session closed.\n');
+  stdout.write('\nOASIS session closed.\n');
 }
 
 

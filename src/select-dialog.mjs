@@ -32,12 +32,53 @@ export function selectDialog({ input = process.stdin, output = process.stdout, o
     // One terminal row per option: a label that wrapped would throw off the
     // row count used to redraw in place.
     const fit = (text) => truncateColumns(String(text).replace(/[\r\n\t]+/g, ' '), Math.max(10, (Number(output.columns) || 80) - 1));
+    // A list taller than the terminal (a gateway's 400+ models in /model)
+    // printed every row and scrolled the question away. Long lists show a
+    // window that follows the cursor, and typing filters them.
+    const screenRowsAtStart = Number(output.rows) || 24;
+    const windowSize = Math.max(3, Math.min(items.length, screenRowsAtStart - 4));
+    const scrolling = items.length > windowSize;
+    const filterable = scrolling && context !== 'Confirmation';
+    let query = '';
+    let top = 0;
+    const visible = () => {
+      if (!query) return items.map((item, i) => ({ item, i }));
+      const needle = query.toLowerCase();
+      return items.map((item, i) => ({ item, i })).filter(({ item }) => item.hotkey === 'no' || String(item.label).toLowerCase().includes(needle));
+    };
+    let shown = visible();
     const draw = () => {
       let out = drawn ? '\x1b[' + drawn + 'A\r' : '\r';
-      items.forEach((item, i) => { out += '\x1b[2K' + paint(fit((i === index ? '❯ ' : '  ') + (i + 1) + '. ' + item.label), i === index) + '\r\n'; });
-      out += '\x1b[2K' + (color ? '\x1b[2m' : '') + fit('Enter to confirm · Esc to cancel') + (color ? '\x1b[22m' : '');
+      if (!scrolling) {
+        items.forEach((item, i) => { out += '\x1b[2K' + paint(fit((i === index ? '❯ ' : '  ') + (i + 1) + '. ' + item.label), i === index) + '\r\n'; });
+        out += '\x1b[2K' + (color ? '\x1b[2m' : '') + fit('Enter to confirm · Esc to cancel') + (color ? '\x1b[22m' : '');
+        output.write(out);
+        drawn = items.length;
+        return;
+      }
+      const at = Math.max(0, shown.findIndex((row) => row.i === index));
+      if (at < top) top = at;
+      if (at >= top + windowSize) top = at - windowSize + 1;
+      top = Math.max(0, Math.min(top, Math.max(0, shown.length - windowSize)));
+      for (let row = 0; row < windowSize; row++) {
+        const entry = shown[top + row];
+        out += '\x1b[2K' + (entry ? paint(fit((entry.i === index ? '❯ ' : '  ') + (entry.i + 1) + '. ' + entry.item.label), entry.i === index) : '') + '\r\n';
+      }
+      const real = shown.filter((row) => row.item.hotkey !== 'no').length;
+      const total = items.filter((item) => item.hotkey !== 'no').length;
+      const position = (query ? 'filter "' + query + '": ' + real + ' of ' + total : (Math.min(top + windowSize, shown.length) - top ? (top + 1) + '-' + Math.min(top + windowSize, shown.length) + ' of ' + shown.length : ''));
+      out += '\x1b[2K' + (color ? '\x1b[2m' : '') + fit(position + ' · ' + (filterable ? 'type to filter · ' : '') + '↑↓ move · Enter to confirm · Esc to cancel') + (color ? '\x1b[22m' : '');
       output.write(out);
-      drawn = items.length;
+      drawn = windowSize;
+    };
+    const refilter = () => {
+      shown = visible();
+      // Stay on the current row if it still matches; otherwise (or when only
+      // Cancel was left matching) go to the first real match.
+      const real = shown.filter((row) => row.item.hotkey !== 'no');
+      if (!real.some((row) => row.i === index)) index = real.length ? real[0].i : (shown.length ? shown[0].i : index);
+      top = 0;
+      draw();
     };
     const finish = (value) => {
       if (done) return;
@@ -58,16 +99,25 @@ export function selectDialog({ input = process.stdin, output = process.stdout, o
       }
       resolve(value);
     };
+    const step = (delta) => {
+      if (!scrolling) { index = (index + delta + items.length) % items.length; return; }
+      if (!shown.length) return;
+      const at = Math.max(0, shown.findIndex((row) => row.i === index));
+      index = shown[(at + delta + shown.length) % shown.length].i;
+    };
     const act = (effect) => {
-      if (effect === 'next') { index = (index + 1) % items.length; draw(); }
-      else if (effect === 'previous') { index = (index - 1 + items.length) % items.length; draw(); }
-      else if (effect === 'accept') finish(items[index].value);
-      else if (effect === 'no') finish(declined);
+      if (effect === 'next') { step(1); draw(); }
+      else if (effect === 'previous') { step(-1); draw(); }
+      else if (effect === 'accept') { if (!scrolling || shown.some((row) => row.i === index)) finish(items[index].value); }
+      else if (effect === 'no') { if (query) { query = ''; refilter(); } else finish(declined); }
       else { const item = byHotkey(effect); if (item) finish(item.value); }
     };
     const onKey = (key) => {
       if (done) return;
       if (key.name === 'ctrlC') { finish(declined); return; }
+      // Typing narrows a long list; digits are part of model names there.
+      if (filterable && (key.name === 'char' || key.name === 'paste') && key.text && !/[\x00-\x1f\x7f]/.test(key.text)) { query += key.text.trim() ? key.text : ''; refilter(); return; }
+      if (filterable && key.name === 'backspace' && query) { query = query.slice(0, -1); refilter(); return; }
       const stroke = key.stroke || (key.name === 'char' ? key.text : '');
       const bound = bindings && stroke ? resolveBinding(bindings, context, stroke) : null;
       const effect = bound && bound.action ? actionEffect(bound.action) : null;
