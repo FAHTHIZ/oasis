@@ -194,3 +194,26 @@ test('web access approvals say what OASIS will search or read, in plain words', 
   const page = format('Allow fetch_url to retrieve public pages from www.python.org for the rest of this session?', { tool: 'fetch_url', input: { url: 'https://www.python.org/downloads/' } }).message;
   assert.match(page, /^OASIS wants to read web pages from www\.python\.org:\n {2}https:\/\/www\.python\.org\/downloads\/\nAllowing covers that site/);
 });
+
+test('a list taller than the terminal scrolls in a window and typing filters it', async () => {
+  const models = Array.from({ length: 300 }, (_, i) => ({ label: 'vendor/model-' + i, value: 'model-' + i }));
+  const options = [...models, { label: 'Cancel', value: null, hotkey: 'no' }];
+  const run = async (keys) => {
+    const t = tty();
+    t.output.rows = 20;
+    t.output.columns = 100;
+    const done = selectDialog({ input: t.input, output: t.output, options, context: 'ModelPicker', env: envWith(), color: false });
+    for (const key of keys) { await tick(); t.input.write(key); }
+    return { value: await done, rendered: t.rendered() };
+  };
+  const first = await run(['\r']);
+  assert.equal(first.value, 'model-0');
+  assert.doesNotMatch(first.rendered, /vendor\/model-200\b/, 'rows past the window are not printed');
+  assert.match(first.rendered, /1-16 of 301/);
+  assert.equal((await run(['model-25', '\r'])).value, 'model-25');
+  assert.equal((await run(['model-25', '\x1b[B', '\r'])).value, 'model-250');
+  // Backspace widens the filter again; Esc clears a filter before it cancels.
+  assert.equal((await run(['model-2599', '\x7f', '\x7f', '\r'])).value, 'model-259');
+  assert.equal((await run(['zzz', '\x1b', '\r'])).value, 'model-0');
+  assert.equal((await run(['\x1b'])).value, null);
+});
