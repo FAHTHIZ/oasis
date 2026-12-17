@@ -4,6 +4,10 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ## Unreleased
 
+### Fixed
+
+- The free model that needs no key works again. `oasis connect free`, `free` at the first-run prompt and the web app's "try a free model that needs no key" now use the keyless Kilo gateway (`https://api.kilo.ai/api/gateway`, its `:free` models, with backups), and fall back to Pollinations only if Kilo does not answer. Pollinations' anonymous tier answered every tool-calling request with HTTP 400 after about 40 seconds, so the free start failed for everyone.
+
 ## [0.13.0] - 2026-11-25
 
 A stability release from a final pass over OASIS as a first-time user: research, data analysis, documents, writing, memory, the browser, routines, `/goal`, parallel agents, MCP, connectors, skills, voice and image attachments in the terminal, web app and desktop app. Unattended runs can now read the web, a new user can start with a free model that needs no key, and routines pause themselves after repeated failures, can skip a run when a cheap check finds nothing to do, and can run as an OS service that survives reboots.

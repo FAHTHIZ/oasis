@@ -17,3 +17,11 @@ test('the terminal and the web app use the same keyless endpoint', async () => {
   assert.match(setup, /4\. Try a free model that needs no key/);
   assert.match(setup, /Type free to try a free model/);
 });
+
+test('the free choice tries the Kilo gateway first, then Pollinations', async () => {
+  const { KEYLESS_MODEL_URLS } = await import('../src/cli-setup.mjs');
+  assert.deepEqual([...KEYLESS_MODEL_URLS], ['https://api.kilo.ai/api/gateway', 'https://text.pollinations.ai/openai']);
+  assert.equal(KEYLESS_MODEL_URL, KEYLESS_MODEL_URLS[0]);
+  const app = await readFile(new URL('../app/main.mjs', import.meta.url), 'utf8');
+  for (const url of KEYLESS_MODEL_URLS) assert.ok(app.includes("'" + url + "'"), url);
+});
