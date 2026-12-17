@@ -4,9 +4,25 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ## Unreleased
 
+## [0.13.0] - 2026-12-17
+
+A stability release from a final pass over OASIS as a first-time user: research, data analysis, documents, writing, memory, the browser, routines, `/goal`, parallel agents, MCP, connectors, skills, voice and image attachments in the terminal, web app and desktop app. Unattended runs can now read the web, a new user can start with a free model that needs no key, and routines pause themselves after repeated failures, can skip a run when a cheap check finds nothing to do, and can run as an OS service that survives reboots.
+
 ### Security
 
 - Updated dependencies to clear every `npm audit` advisory, including DOMPurify 3.5.1 (GHSA-hrxw-jjj6-2g2j) and minimatch 11.0.13 (GHSA-3924-r96c-gp9w), plus fixed transitive versions of cross-spawn, css-what and node-forge. Other dependencies moved to their latest minor and patch releases; image-size stays on 2.1.0 because 2.4 changed the reader API OASIS uses.
+
+### Added
+
+- Webhook routine prompts can use payload fields such as `{issue.title}` or `{pull_request.number}` (and `{event}`). Values are inserted as quoted one-line literals, and script routines are never templated.
+- A webhook event or `oasis schedule run` starts its routine at once (well under a second) instead of on the scheduler's next 30-second pass, including when the scheduler runs in another process.
+- `oasis schedule add --precheck CMD` gates an agent routine on a cheap shell check. When the command prints nothing (or `[SILENT]`) the run is recorded as skipped and no model call is made; otherwise its output is added to the prompt as data. A failing check counts as a failed run.
+- `oasis schedule install` runs the routine scheduler as an OS service (a systemd user unit on Linux, a launchd agent on macOS, a logon task on Windows), so routines keep firing after a reboot without a terminal open. `--print` shows the unit, `oasis schedule service` reports its state and `oasis schedule uninstall` removes it.
+- Routines pause after three failed runs in a row instead of failing (and alerting) on every slot. The failure message says so with the resume command, `oasis schedule resume` starts a fresh count, and `OASIS_ROUTINE_MAX_FAILURES` sets the limit (0 never pauses).
+- `oasis schedule list` and `show` print times in the routine's `--tz` or the local zone with a relative hint ("next 2026-11-26 09:00 (in 12h)") instead of raw UTC.
+- `oasis setup` also lists OASIS Route under Advanced provider, next to the custom endpoint (option 5, so existing numbers keep working).
+- `oasis schedule add --timeout MINUTES` (or `OASIS_ROUTINE_TIMEOUT_MINUTES` as a default) stops a run that takes too long. It is recorded as timed out and counts toward the failure pause, so one hung run no longer blocks every later slot.
+- A Playwright tour of the web app as a first-time user runs in CI beside the end-to-end task test (`.github/scripts/browser-tour.mjs`): every sheet opens and closes, the command palette finds actions and chats, a theme previews and reverts, Settings lists connectors, the Files tab picks up new files, an attached image reaches the model and keeps its thumbnail after a reload, and the phone layout never scrolls sideways.
 
 ### Fixed
 
@@ -21,26 +37,6 @@ User-facing change history grouped by package version. Releases published as 1.0
 - Terminal: `/model` on a gateway with hundreds of models (Kilo, OpenRouter, OmniRoute) printed every row and pushed the question off screen. Long pickers now scroll in a window that follows the cursor, and typing filters them (Backspace widens, Esc clears the filter, then cancels).
 - `/cost` says "1 model request and 1 turn" instead of "1 model requests and 1 turns", and leaving a chat prints "OASIS session closed.".
 - The free model that needs no key works again. `oasis connect free`, `free` at the first-run prompt and the web app's "try a free model that needs no key" now use the keyless Kilo gateway (`https://api.kilo.ai/api/gateway`, its `:free` models, with backups), and fall back to Pollinations only if Kilo does not answer. Pollinations' anonymous tier answered every tool-calling request with HTTP 400 after about 40 seconds, so the free start failed for everyone.
-
-## [0.13.0] - 2026-11-25
-
-A stability release from a final pass over OASIS as a first-time user: research, data analysis, documents, writing, memory, the browser, routines, `/goal`, parallel agents, MCP, connectors, skills, voice and image attachments in the terminal, web app and desktop app. Unattended runs can now read the web, a new user can start with a free model that needs no key, and routines pause themselves after repeated failures, can skip a run when a cheap check finds nothing to do, and can run as an OS service that survives reboots.
-
-### Added
-
-- Webhook routine prompts can use payload fields such as `{issue.title}` or `{pull_request.number}` (and `{event}`). Values are inserted as quoted one-line literals, and script routines are never templated.
-- A webhook event or `oasis schedule run` starts its routine at once (well under a second) instead of on the scheduler's next 30-second pass, including when the scheduler runs in another process.
-
-- `oasis schedule add --precheck CMD` gates an agent routine on a cheap shell check. When the command prints nothing (or `[SILENT]`) the run is recorded as skipped and no model call is made; otherwise its output is added to the prompt as data. A failing check counts as a failed run.
-- `oasis schedule install` runs the routine scheduler as an OS service (a systemd user unit on Linux, a launchd agent on macOS, a logon task on Windows), so routines keep firing after a reboot without a terminal open. `--print` shows the unit, `oasis schedule service` reports its state and `oasis schedule uninstall` removes it.
-- Routines pause after three failed runs in a row instead of failing (and alerting) on every slot. The failure message says so with the resume command, `oasis schedule resume` starts a fresh count, and `OASIS_ROUTINE_MAX_FAILURES` sets the limit (0 never pauses).
-- `oasis schedule list` and `show` print times in the routine's `--tz` or the local zone with a relative hint ("next 2026-11-26 09:00 (in 12h)") instead of raw UTC.
-- `oasis setup` also lists OASIS Route under Advanced provider, next to the custom endpoint (option 5, so existing numbers keep working).
-- `oasis schedule add --timeout MINUTES` (or `OASIS_ROUTINE_TIMEOUT_MINUTES` as a default) stops a run that takes too long. It is recorded as timed out and counts toward the failure pause, so one hung run no longer blocks every later slot.
-- A Playwright tour of the web app as a first-time user runs in CI beside the end-to-end task test (`.github/scripts/browser-tour.mjs`): every sheet opens and closes, the command palette finds actions and chats, a theme previews and reverts, Settings lists connectors, the Files tab picks up new files, an attached image reaches the model and keeps its thumbnail after a reload, and the phone layout never scrolls sideways.
-
-### Fixed
-
 - Terminal: pressing Enter on a slash-command prefix that the menu narrows to one command (`/hel` with only `/help` listed) runs it, instead of answering "Unknown command. Did you mean /help?".
 - The terminal's first-run setup offers the free model that needs no key too, like the web app: type `free` at the paste prompt, pick 4 in the menu, or run `oasis connect free`. The user guide and first-run guide say what it is good for.
 - Discord gateway: a bot token Discord rejects, or a bot without the Message Content intent, now stops with what to fix (copy the token again, or turn the intent on in the Developer Portal) instead of reconnecting forever with no explanation. Slack names the two tokens to copy again when it reports `invalid_auth`.
