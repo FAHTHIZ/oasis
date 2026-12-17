@@ -678,7 +678,7 @@ export function isOasisAuthoredPrompt(content) {
 // What the user typed: '' for an OASIS-authored message, otherwise the text
 // without the reminder blocks and @file contents OASIS appended to it.
 export function userFacingPrompt(content) {
-  let text = String(content || '').replace(LEGACY_CHECK_NOTE, '');
+  let text = typedSkillPrompt(String(content || '').replace(LEGACY_CHECK_NOTE, ''));
   if (isOasisAuthoredPrompt(text)) return '';
   const attached = text.indexOf('\n\nReferenced files:\n');
   if (attached >= 0) text = text.slice(0, attached);
@@ -689,8 +689,17 @@ export function userFacingPrompt(content) {
 // the start of the first prompt.
 const LEGACY_CHECK_NOTE = /^\s*\[OASIS check memory\][\s\S]*?(?:they are not offered again\.|Look there before changing code\.)\s*/;
 
+// A /skill-name invocation is sent as the skill's full instructions followed by
+// the request (src/commands.mjs); show it the way it was typed instead.
+const SKILL_PROMPT = /^Use the "([^"\n]{1,120})" skill for this request\.\n\n<skill name="\1">\n[\s\S]*?\n<\/skill>\n\n(?:Request: ([\s\S]*)|Follow the skill for the current workspace\.)$/;
+
+function typedSkillPrompt(text) {
+  const match = SKILL_PROMPT.exec(text);
+  return match ? ('/' + match[1] + (match[2] ? ' ' + match[2] : '')) : text;
+}
+
 export function promptTitle(content, max = 80) {
-  let text = String(content || '').replace(LEGACY_CHECK_NOTE, '');
+  let text = typedSkillPrompt(String(content || '').replace(LEGACY_CHECK_NOTE, ''));
   const attached = text.indexOf('\n\nReferenced files:\n');
   if (attached >= 0) text = text.slice(0, attached);
   return text.replace(/<([a-z]+-[\w-]+|file|untrusted[\w-]*)(?:\s[^>]*)?>[\s\S]*?<\/\1>/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
