@@ -137,7 +137,7 @@ export const BADGE_ROWS = [
   [
     { id: 'release', icon: 'tag', label: 'release', value: 'stable', accent: true, href: 'https://github.com/FAHTHIZ/oasis/releases/latest' },
     { id: 'license', icon: 'scale', label: 'license', value: 'Apache 2.0', accent: true, href: 'LICENSE' },
-    { id: 'tests', icon: 'flask', label: 'tests', value: '3,700+', accent: true, href: 'https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml' },
+    { id: 'tests', icon: 'flask', label: 'tests', value: '4,500+', accent: true, href: 'https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml' },
     { id: 'ci', icon: 'check', label: 'checks', value: 'every push', accent: true, href: 'https://github.com/FAHTHIZ/oasis/actions' },
   ],
   [

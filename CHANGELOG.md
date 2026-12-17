@@ -4,6 +4,10 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ## Unreleased
 
+### Security
+
+- Updated dependencies to clear every `npm audit` advisory, including DOMPurify 3.5.1 (GHSA-hrxw-jjj6-2g2j) and minimatch 11.0.13 (GHSA-3924-r96c-gp9w), plus fixed transitive versions of cross-spawn, css-what and node-forge. Other dependencies moved to their latest minor and patch releases; image-size stays on 2.1.0 because 2.4 changed the reader API OASIS uses.
+
 ### Fixed
 
 - Terminal pickers erase their option rows when they close and leave one `→ choice` line, so cancelling `/model` no longer leaves 36 model names in the scrollback.

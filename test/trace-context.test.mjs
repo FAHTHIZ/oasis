@@ -114,8 +114,8 @@ test('an agent turn under TRACEPARENT: model header and command environment name
     { content: 'done' }
   ];
   const model = http.createServer((req, res) => {
-    let body = '';
-    req.on('data', (c) => { body += c; });
+    let _body = '';
+    req.on('data', (c) => { _body += c; });
     req.on('end', () => {
       seenHeaders.push(req.headers);
       const message = replies[Math.min(seenHeaders.length - 1, replies.length - 1)];

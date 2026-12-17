@@ -24,7 +24,7 @@
 <p align="center">
   <a href="https://github.com/FAHTHIZ/oasis/releases/latest"><img alt="Release: stable" src="assets/readme/badge-release.svg" height="28"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="assets/readme/badge-license.svg" height="28"></a>
-  <a href="https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml"><img alt="Tests: 3,700+" src="assets/readme/badge-tests.svg" height="28"></a>
+  <a href="https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml"><img alt="Tests: 4,500+" src="assets/readme/badge-tests.svg" height="28"></a>
   <a href="https://github.com/FAHTHIZ/oasis/actions"><img alt="Checks: every push" src="assets/readme/badge-ci.svg" height="28"></a>
   <br>
   <a href="docs/FIRST-RUN.md"><img alt="Node: ≥ 22.19" src="assets/readme/badge-node.svg" height="28"></a>
@@ -67,7 +67,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/stats-dark.svg">
-    <img src="assets/readme/stats-light.svg" alt="OASIS in numbers: more than 3,700 tests in the suite, 48 built-in app connectors, 8 chat app gateways, and 0 hosted services required." width="100%">
+    <img src="assets/readme/stats-light.svg" alt="OASIS in numbers: more than 4,500 tests in the suite, 48 built-in app connectors, 8 chat app gateways, and 0 hosted services required." width="100%">
   </picture>
 </p>
 
@@ -482,7 +482,7 @@ Engineering benchmarks of the harness itself (tool-call repair, edit application
 
 ```sh
 npm install
-npm test                          # 3,700+ tests
+npm test                          # 4,500+ tests
 npm run check                     # tests, benchmark regressions, eval validation
 npm run lint
 node scripts/readme-art.mjs       # regenerate the animated README art in assets/readme/

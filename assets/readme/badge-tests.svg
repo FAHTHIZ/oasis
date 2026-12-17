@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="156" height="30" viewBox="0 0 156 30" role="img" aria-label="tests: 3,700+">
-<title>tests: 3,700+</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="30" viewBox="0 0 156 30" role="img" aria-label="tests: 4,500+">
+<title>tests: 4,500+</title>
 <defs>
 <linearGradient id="tests-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CFF5E" stop-opacity=".55"/><stop offset=".5" stop-color="#32E07A" stop-opacity=".18"/><stop offset="1" stop-color="#0ED168" stop-opacity=".5"/></linearGradient>
 <linearGradient id="tests-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121A14"/><stop offset="1" stop-color="#0B0F0C"/></linearGradient>
@@ -24,5 +24,5 @@
 <rect x=".5" y=".5" width="155" height="29" rx="14.5" fill="none" stroke="url(#tests-edge)"/>
 <g class="ic"><g transform="translate(12 6) scale(.75)" fill="none" stroke="#7CFF5E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.4 9.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9V3M7.5 15h9"/></g></g>
 <text x="38" y="18.8" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9DB5A5" textLength="38" lengthAdjust="spacingAndGlyphs">TESTS</text>
-<text x="98" y="19.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B0F0C" textLength="43" lengthAdjust="spacingAndGlyphs">3,700+</text>
+<text x="98" y="19.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B0F0C" textLength="43" lengthAdjust="spacingAndGlyphs">4,500+</text>
 </svg>
