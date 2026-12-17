@@ -272,10 +272,27 @@ async function connectFromTerminalPaste(text, { model = '' } = {}) {
   return result;
 }
 
-// A free OpenAI-compatible endpoint that needs no key (the web app's "try a
-// free model" link uses the same one). Slow and weak, but enough to look around.
-export const KEYLESS_MODEL_URL = 'https://text.pollinations.ai/openai';
+// Free OpenAI-compatible endpoints that need no key (the web app's "try a free
+// model" link uses the same ones), tried in order. Kilo's gateway serves its
+// :free models without a key and calls tools; Pollinations' anonymous tier is
+// the fallback (one reply per 45 s, and seen live in December 2026 answering
+// every tool request with HTTP 400 after ~40 s).
+export const KEYLESS_MODEL_URLS = Object.freeze(['https://api.kilo.ai/api/gateway', 'https://text.pollinations.ai/openai']);
+export const KEYLESS_MODEL_URL = KEYLESS_MODEL_URLS[0];
 export const isFreeChoice = (text) => /^(?:free|keyless|no key)$/i.test(String(text || '').trim());
+
+// The free choice: the first keyless endpoint that answers a tool call wins.
+async function connectKeyless({ model = '' } = {}) {
+  let lastError = null;
+  for (const [index, url] of KEYLESS_MODEL_URLS.entries()) {
+    try { return await connectFromTerminalPaste(url, { model }); }
+    catch (error) {
+      lastError = error;
+      if (index < KEYLESS_MODEL_URLS.length - 1) stdout.write('  ' + new URL(url).hostname + ' did not work (' + String(error && error.message || error).split('\n')[0].replace(/[.\s]+$/, '') + '); trying the next free endpoint.\n');
+    }
+  }
+  throw lastError;
+}
 
 export async function pasteFirstSetup(root, { announce = true } = {}) {
   if (announce) {
@@ -290,7 +307,8 @@ export async function pasteFirstSetup(root, { announce = true } = {}) {
     if (!text) return 'menu';
     if (/^(?:later|skip|q|quit|exit|\/exit|\/quit|n|no)$/i.test(text)) { stdout.write('Setup skipped. Run oasis connect when you are ready.\n'); return 'skipped'; }
     try {
-      await connectFromTerminalPaste(isFreeChoice(text) ? KEYLESS_MODEL_URL : text);
+      if (isFreeChoice(text)) await connectKeyless();
+      else await connectFromTerminalPaste(text);
       return 'connected';
     } catch (error) {
       stdout.write('Could not connect: ' + redactSecretText(String(error && error.message || error), text) + '\n');
@@ -356,7 +374,7 @@ export async function connectCommand(rest, root, { model = '' } = {}) {
   if (['--help', '-h', 'help'].includes(rest[0])) { stdout.write(CONNECT_USAGE); return; }
   if (rest[0] === '--from-env') { await connectFromEnvironment(rest[1] || '', { model }); return; }
   const inline = rest.join(' ').trim();
-  if (isFreeChoice(inline)) { await connectFromTerminalPaste(KEYLESS_MODEL_URL, { model }); return; }
+  if (isFreeChoice(inline)) { await connectKeyless({ model }); return; }
   if (inline) {
     await connectFromTerminalPaste(inline, { model });
     // Only a pasted key belongs out of shell history; an address or link does not.
@@ -403,7 +421,7 @@ export async function ensureModelProviderSetup(root, options = {}) {
       return false;
     }
     if (answer === '4' || isFreeChoice(answer)) {
-      try { await connectFromTerminalPaste(KEYLESS_MODEL_URL); }
+      try { await connectKeyless(); }
       catch (error) { stdout.write('Could not reach the free model: ' + String(error && error.message || error).replace(/[.\s]+$/, '') + '. Run oasis setup to pick another provider.\n'); }
       try { return Boolean((await loadConfig()).configured); } catch { return false; }
     }
