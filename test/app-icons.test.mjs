@@ -32,3 +32,16 @@ test('icon() references the sprite and refuses odd names', () => {
   assert.match(kindIcon('nope'), /#wrench"/);
   assert.throws(() => icon('"><script>'));
 });
+
+// Regression: the message Copy button called icon(name) with a variable, the
+// sprite generator never saw "copy", and the button rendered as an empty box.
+test('icon() is only called with a literal name (or a plugin icon), so the sprite has every icon', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../app/main.mjs', import.meta.url), 'utf8');
+  const dynamic = [...main.matchAll(/\bicon\(([^'")][^)]*)\)/g)].map((m) => m[1]).filter((arg) => arg !== 'plugin.icon' && !arg.startsWith('SUGGESTION_ICONS['));
+  assert.deepEqual(dynamic, []);
+  // The suggestion icons are picked from a list; each must be in the sprite too.
+  const sprite = await readFile(new URL('../app/icons/lucide.svg', import.meta.url), 'utf8');
+  for (const list of main.matchAll(/SUGGESTION_ICONS = [^;]+;/g)) for (const [, name] of list[0].matchAll(/'([a-z0-9-]+)'/g)) assert.ok(sprite.includes('id="' + name + '"'), name);
+  assert.ok((await usedIcons()).includes('copy'));
+});

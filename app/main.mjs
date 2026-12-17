@@ -1550,17 +1550,20 @@ function messageActions(role, at = 0) {
     time.textContent = messageTime(at);
     bar.appendChild(time);
   }
-  const button = (action, label, name) => {
+  // Icon markup is passed in as literal icon calls so scripts/vendor-icons.mjs
+  // finds every name; a name only in a variable was left out of the sprite and
+  // the Copy button rendered empty.
+  const button = (action, label, svg) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.action = action;
     b.setAttribute('aria-label', label);
     b.title = label;
-    b.innerHTML = icon(name);
+    b.innerHTML = svg;
     bar.appendChild(b);
   };
-  button('copy', 'Copy', 'copy');
-  if (role === 'user') button('edit', 'Edit and resend', 'pencil');
+  button('copy', 'Copy', icon('copy'));
+  if (role === 'user') button('edit', 'Edit and resend', icon('pencil'));
   return bar;
 }
 // A failed turn (provider down, rate limit, network) offers Try again, which
