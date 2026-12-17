@@ -44,8 +44,8 @@ test('a goal that is never met ends as error_goal_not_met after goalMaxTurns', a
   const root = await mkdtemp(path.join(os.tmpdir(), 'oasis-goal-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const { config } = await scriptedModel(t, [(payload, requests) => ({ content: requests.length % 2 ? 'Tried.' : 'NOT_MET\nStill failing.' })]);
-  let out = '';
-  const { exitCode, summary } = await runHeadless({ prompt: 'Goal: x', goal: 'x', goalMaxTurns: 2, root, config, outputFormat: 'json', sessionOptions: { settings }, write: (text) => { out += text; } });
+  let _out = '';
+  const { exitCode, summary } = await runHeadless({ prompt: 'Goal: x', goal: 'x', goalMaxTurns: 2, root, config, outputFormat: 'json', sessionOptions: { settings }, write: (text) => { _out += text; } });
   assert.equal(exitCode, 1);
   assert.equal(summary.subtype, 'error_goal_not_met');
   assert.equal(summary.goal.turns, 2);
