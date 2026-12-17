@@ -33,8 +33,8 @@ test('--max-budget-usd stops the run with error_max_budget_usd', async (t) => {
   const root = await tmp();
   t.after(() => rm(root, { recursive: true, force: true }));
   const { config } = await scriptedModel(t, [{ content: null, tool_calls: [{ id: 'a', type: 'function', function: { name: 'list_files', arguments: '{"path":"."}' } }] }, { content: 'done' }]);
-  let out = '';
-  const { summary } = await runHeadless({ prompt: 'go', root, config, outputFormat: 'json', env: { ...process.env, OASIS_PRICE_INPUT: '1000000' }, sessionOptions: { settings, maxBudgetUsd: 1 }, write: (text) => { out += text; } });
+  let _out = '';
+  const { summary } = await runHeadless({ prompt: 'go', root, config, outputFormat: 'json', env: { ...process.env, OASIS_PRICE_INPUT: '1000000' }, sessionOptions: { settings, maxBudgetUsd: 1 }, write: (text) => { _out += text; } });
   assert.equal(summary.subtype, 'error_max_budget_usd');
   assert.ok(summary.total_cost_usd >= 1);
   assert.match(summary.result, /max-budget-usd/);

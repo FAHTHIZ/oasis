@@ -1195,8 +1195,8 @@ test('post-edit verification does not accept a partial ranged read as a complete
 
   let requests = 0;
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk.toString();
+    let _body = '';
+    for await (const chunk of req) _body += chunk.toString();
     requests++;
     res.writeHead(200, { 'content-type': 'application/json' });
     if (requests === 1) {
@@ -1254,8 +1254,8 @@ test('post-edit verification does not count an ordinary command with a test argu
 
   let requests = 0;
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk.toString();
+    let _body = '';
+    for await (const chunk of req) _body += chunk.toString();
     requests++;
     res.writeHead(200, { 'content-type': 'application/json' });
     if (requests === 1) {
@@ -1318,8 +1318,8 @@ test('provider retries a transient rate limit without duplicating a tool action'
   t.after(() => rm(tmp, { recursive: true, force: true }));
   let requests = 0;
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk.toString();
+    let _body = '';
+    for await (const chunk of req) _body += chunk.toString();
     requests++;
     if (requests === 1) {
       res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '0' });

@@ -28,6 +28,9 @@ test('every production dependency has a permissive or reviewed license', async (
     if (!key || entry.dev || entry.link) continue;
     const license = entry.license;
     if (PERMISSIVE.has(license)) continue;
+    // A conjunction of permissive licenses, e.g. "(BSD-2-Clause AND MIT)", only adds attributions.
+    const parts = String(license || '').replace(/^\((.*)\)$/, '$1').split(' AND ');
+    if (parts.length > 1 && parts.every((part) => PERMISSIVE.has(part))) continue;
     const allowed = REVIEWED.get(license);
     if (allowed && allowed.test(key)) continue;
     problems.push(key + '@' + entry.version + ': ' + (license || 'no license field'));

@@ -119,7 +119,7 @@ export function stats(theme) {
   const c = palette(theme);
   const W = 1280, H = 168, T = 14;
   const tiles = [
-    { value: '3,700', suffix: '+', label: 'tests in the suite' },
+    { value: '4,500', suffix: '+', label: 'tests in the suite' },
     { value: '48', suffix: '', label: 'built-in app connectors' },
     { value: '8', suffix: '', label: 'chat app gateways' },
     { value: '0', suffix: '', label: 'hosted services required' }
@@ -157,7 +157,7 @@ export function stats(theme) {
     body += `<text x="${x0 + 32}" y="${top + 94}" font-family="${SANS}" font-size="17" font-weight="600" fill="${c.sub}">${esc(tile.label)}</text></g>\n`;
     void total;
   });
-  return svgDoc(W, H, 'OASIS in numbers', 'Four counters roll up: more than 3,700 tests in the suite, 48 built-in app connectors, 8 chat app gateways, and 0 hosted services required.', css.join('\n'), body, defs.join(''));
+  return svgDoc(W, H, 'OASIS in numbers', 'Four counters roll up: more than 4,500 tests in the suite, 48 built-in app connectors, 8 chat app gateways, and 0 hosted services required.', css.join('\n'), body, defs.join(''));
 }
 
 // --- Quick start: install, connect, ask --------------------------------------
