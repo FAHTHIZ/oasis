@@ -171,7 +171,11 @@ export async function knownChecksNote(root, { env = process.env, settings = {}, 
       : record.passed ? 'passed' : 'failed (exit ' + record.exitCode + ')';
     return '- `' + record.command + '`' + (record.cwd && record.cwd !== '.' ? ' in ' + record.cwd : '') + ': ' + runs + ', ' + ago(now - record.at);
   });
-  return '[OASIS check memory] These checks already ran on exactly the current files (same commit, same uncommitted and untracked files) in earlier sessions:\n'
+  // Tagged like <workspace-drift> and <interrupted-turn>: it is prepended to
+  // the user's first message, and session titles, `oasis sessions`, the resume
+  // recap and history views strip tagged blocks. Untagged, every chat in a
+  // repository with remembered checks was titled "[OASIS check memory] ...".
+  return '<check-memory>[OASIS check memory] These checks already ran on exactly the current files (same commit, same uncommitted and untracked files) in earlier sessions:\n'
     + lines.join('\n')
-    + '\nYou need not rerun one just to learn its result, unless something outside the tracked files may have changed (dependencies, environment, services). Any edit makes these results stale, and they are not offered again.';
+    + '\nYou need not rerun one just to learn its result, unless something outside the tracked files may have changed (dependencies, environment, services). Any edit makes these results stale, and they are not offered again.</check-memory>';
 }
