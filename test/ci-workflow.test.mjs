@@ -15,7 +15,11 @@ test('CI keeps latest pending concurrency per ref and lets active quality runs f
     assert.ok(concurrencyGroup, item.path + ' must declare a concurrency group');
     assert.ok(!concurrencyGroup[1].includes('${{ github.sha }}'), item.path + ' must not create a separate expensive run for every commit');
   }
-  await assert.rejects(readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8'), { code: 'ENOENT' }, 'the retired marketing site must not be republished');
+  const pages = await readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  assert.ok(pages.includes('group: oasis-pages-${{ github.ref }}'), 'the website workflow must use a per-ref concurrency group');
+  assert.ok(pages.includes('node scripts/build-website.mjs'), 'the website is built from the repository docs on every deploy');
+  assert.ok(pages.includes('path: website/dist'));
+  for (const [, ref] of pages.matchAll(/uses:\s*([^\s#]+)/g)) assert.match(ref, /@[0-9a-f]{40}$/, 'website actions must be pinned to a commit: ' + ref);
 });
 
 test('README and package metadata describe the current product without unsupported claims', async () => {
