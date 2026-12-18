@@ -2020,6 +2020,7 @@ async function printModeRun(root, headless, args, autoApprove, persistence, stat
   const config = await loadConfig({ model: SESSION_OPTIONS.model || undefined });
   if (SESSION_OPTIONS.model) config.model = SESSION_OPTIONS.model;
   if (SESSION_OPTIONS.effort) Object.assign(config, applyEffort(config, SESSION_OPTIONS.effort));
+  if (!config.configured && config.missingKeyEnv) throw new Error('--model ' + config.modelProvider + ':' + config.model + ' needs ' + config.missingKeyEnv + '.\n  Set it (export ' + config.missingKeyEnv + '=...) or run oasis connect to save a key.');
   if (!config.configured) {
     const envKeys = providerKeysInEnv();
     if (envKeys.length) throw new Error('No model provider is configured, but ' + envKeys.map((item) => item.name).join(', ') + (envKeys.length > 1 ? ' are' : ' is') + ' set.\n  Run: oasis connect --from-env' + (envKeys.length > 1 ? ' [' + envKeys.map((item) => item.provider).join('|') + ']' : '') + '\n  It finds a model that works with that key and saves it.');

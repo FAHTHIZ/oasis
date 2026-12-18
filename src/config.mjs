@@ -185,8 +185,46 @@ function clampInteger(value, fallback, min, max) {
   return Math.min(max, Math.max(min, parsed));
 }
 
+// `--model provider:model` (`kilo:kilo-auto/free`, `groq:llama-3.3-70b-versatile`)
+// runs that model on a registry provider with the provider's own key, the same
+// form `--fallback-model` takes. An Ollama tag on the current server
+// (`mistral:7b`, `qwen3:latest`) is left alone: a part after the colon that is
+// a size or a tag is never read as a model on another provider.
+const OLLAMA_TAG = /^(?:latest|\d[\w.-]*|(?:instruct|chat|text|code|tiny|mini|small|medium|large|q\d)[\w.-]*)$/i;
+export function splitProviderModel(value) {
+  const match = /^([a-z][a-z0-9_-]*):(.+)$/i.exec(String(value || '').trim());
+  if (!match) return null;
+  const provider = match[1].toLowerCase();
+  if (!Object.hasOwn(BUILTIN_PROVIDERS, provider)) return null;
+  const model = match[2].trim();
+  if (!model || OLLAMA_TAG.test(model)) return null;
+  return { provider, model };
+}
+
+// The environment loadConfig reads for one registry provider: its address and
+// protocol, and its own key only. Ambient OPENAI_API_KEY / ANTHROPIC_API_KEY
+// and OASIS_API_KEY are cleared so a key for one provider is never sent to another.
+function providerRouteEnv(preset, env) {
+  const key = providerApiKey(preset, env);
+  const base = String(env['OASIS_FALLBACK_' + preset.id.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_BASE_URL'] || preset.baseURL);
+  return { ...env, OASIS_BASE_URL: base, OASIS_PROTOCOL: preset.protocol, OASIS_API_KEY: key, OASIS_LOCAL_API_KEY: key, OPENAI_API_KEY: '', ANTHROPIC_API_KEY: '', OASIS_API_KEY_HELPER: '', OASIS_MODEL_PROVIDER: '' };
+}
+
 export async function loadConfig(options = {}) {
   const env = options.env || process.env;
+  const routed = splitProviderModel(options.model) || (env.OASIS_MODEL_PROVIDER ? { provider: String(env.OASIS_MODEL_PROVIDER).toLowerCase(), model: String(options.model || env.OASIS_MODEL || '') } : null);
+  if (routed) {
+    const preset = BUILTIN_PROVIDERS[routed.provider];
+    if (!preset) throw new Error('Unknown provider "' + routed.provider + '" in OASIS_MODEL_PROVIDER. Known providers: ' + Object.keys(BUILTIN_PROVIDERS).join(', ') + '.');
+    const routedEnv = providerRouteEnv(preset, env);
+    const model = routed.model || preset.model;
+    if (!model) throw new Error('Name a model for ' + (preset.label || routed.provider) + ': --model ' + routed.provider + ':MODEL_ID.');
+    const config = await loadConfig({ ...options, env: routedEnv, model });
+    if (!config.apiKey && preset.keyless) { config.configured = true; config.keyless = true; }
+    if (!config.configured && preset.keyEnv.length) config.missingKeyEnv = preset.keyEnv[0];
+    config.modelProvider = routed.provider;
+    return config;
+  }
   const configPath = options.configPath || getConfigPath(env);
   let saved = {};
   try {
@@ -257,7 +295,7 @@ export async function loadConfig(options = {}) {
 
 const PROVIDER_IDENTITY_KEYS = new Set(['protocol', 'baseURL', 'model', 'apiKey']);
 // Computed by loadConfig or taken from the environment; never written back.
-const RUNTIME_CONFIG_KEYS = new Set(['configPath', 'configured', 'apiKeyHelper']);
+const RUNTIME_CONFIG_KEYS = new Set(['configPath', 'configured', 'apiKeyHelper', 'modelProvider', 'missingKeyEnv']);
 const ENDPOINT_CONFIG_KEYS = new Set(['customHeaders', 'customHeadersHelper', 'betas', 'fallbackModel', 'keyless']);
 const MODEL_CONFIG_KEYS = new Set(['contextWindow', 'maxOutputTokens', 'thinkingBudget', 'vision', 'visionCapability', 'replayReasoning']);
 // saveConfig validates these itself and drops invalid values rather than copying them.
