@@ -1,0 +1,101 @@
+<!--
+title: Install
+description: Install OASIS on Linux, macOS, Windows or Android, connect any model (or a free one with no key) and run your first task in three steps.
+nav: install.html
+-->
+<div class="container page-intro">
+  <p class="eyebrow">Get started · v{{version}}</p>
+  <h1>Install OASIS</h1>
+  <p class="lede">One package gives you the terminal agent, the web app and every other interface. It needs Node.js 22.19 or newer; the install scripts take the latest stable release, ask before changing anything and finish with <code>oasis doctor</code>.</p>
+</div>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="steps" style="margin-top:0">
+      <div class="step"><h3>Install</h3><p>One command for your platform, below.</p></div>
+      <div class="step"><h3>Connect a model</h3><p><code>oasis connect</code>: paste a key, a model link or a local server address. No key? <code>oasis connect free</code>.</p></div>
+      <div class="step"><h3>Ask</h3><p>Run <code>oasis</code> in any folder, or <code>oasis web --open</code> for the web app.</p></div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:56px">1. Install</h2>
+    <div class="grid grid-2">
+      <div class="card case">
+        <h3>macOS, Linux and WSL</h3>
+        <div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card case">
+        <h3>Windows (PowerShell)</h3>
+        <div class="code"><pre><code>irm https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.ps1 | iex</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card case">
+        <h3>Homebrew</h3>
+        <div class="code"><pre><code>brew tap fahthiz/oasis https://github.com/FAHTHIZ/oasis
+brew install fahthiz/oasis/oasis-cli</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card case">
+        <h3>From source</h3>
+        <div class="code"><pre><code>git clone https://github.com/FAHTHIZ/oasis.git
+cd oasis && npm install && npm install --global .</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card case">
+        <h3>Android (Termux, experimental)</h3>
+        <div class="code"><pre><code>curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>The installer can offer <code>pkg install nodejs</code> when Node.js is missing. See <a class="try" href="docs/android-termux.html">Android / Termux</a>.</p>
+      </div>
+      <div class="card case">
+        <h3>Desktop app</h3>
+        <p>Installers for Windows, macOS and Linux are on <a class="try" href="{{repo}}/releases" rel="noopener">GitHub Releases</a>. They are not code-signed yet; the <a class="try" href="docs/desktop.html">desktop guide</a> covers the first launch.</p>
+        <p>Every release ships the npm tarball, the desktop installers and a <code>SHA256SUMS</code> file. <a class="try" href="docs/releases.html#verify-a-download">Verify a download</a>.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:56px">2. Connect a model</h2>
+    <div class="grid grid-2">
+      <div class="card case">
+        <h3>Any provider, one command</h3>
+        <div class="code"><pre><code>oasis connect          # paste an API key, a model link or a server address
+oasis connect free     # a free model that needs no key
+oasis setup --auto     # detect a local model server and configure it</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>Every connection is tested with a real tool call before it is saved.</p>
+      </div>
+      <div class="card case">
+        <h3>Or pick a model per run</h3>
+        <div class="code"><pre><code>oasis --model kilo:kilo-auto/free            # free, no key
+APINEX_API_KEY=... oasis --model apinex:MODEL
+OPENROUTER_API_KEY=... oasis --model openrouter:MODEL
+oasis --model ollama:qwen3:8b                # local</code></pre><button class="copy" type="button">Copy</button></div>
+        <p><code>provider:model</code> uses that provider's own key variable. Add backups with <code>--fallback-model</code> and test them with <code>oasis fallback check</code>.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:56px">3. Ask in plain words</h2>
+    <div class="grid grid-2">
+      <div class="card case">
+        <h3>Terminal</h3>
+        <div class="code"><pre><code>cd my-project
+oasis                                   # interactive
+oasis -p "Find out why the login test fails and fix it"</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card case">
+        <h3>Web app</h3>
+        <div class="code"><pre><code>oasis web --open</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>A full workspace in your browser, served from your own computer, with files, changes, preview and a terminal.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:56px">Keep it healthy</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>oasis doctor</code></td><td>Checks Node.js, the provider, the sandbox and optional tools, with a fix for each problem.</td></tr>
+          <tr><td><code>oasis fallback check</code></td><td>Probes the main model and every backup with an inert tool call.</td></tr>
+          <tr><td><code>oasis spend</code></td><td>Estimated spend today and this month against your limits.</td></tr>
+          <tr><td><code>oasis models free</code></td><td>Lists free models that can drive an agent right now; <code>--apply</code> adds them as backups.</td></tr>
+          <tr><td><code>oasis update</code></td><td>Checks for and installs a newer release.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:24px">New here? <a class="try" href="docs/first-run.html">First run</a> walks through the first session step by step, and <a class="try" href="docs/troubleshooting.html">Troubleshooting</a> covers common fixes.</p>
+  </div>
+</section>
