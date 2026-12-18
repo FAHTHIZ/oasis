@@ -1,0 +1,139 @@
+<!--
+title: OASIS
+description: OASIS is an open-source, model-agnostic agent runtime. Agents that plan, act and verify across software, research, analysis, writing, automation and computer use, with any model.
+nav: index.html
+-->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <p class="eyebrow">Open source · Apache-2.0 · v{{version}}</p>
+      <h1>The open agent runtime for <span class="accent">any model</span>.</h1>
+      <p class="lede">OASIS plans the work, gives the model real tools, splits big jobs across agents and checks the result before it calls anything done. Software, research, data, writing, automation and computer use, from the terminal, the browser, the desktop, your editor or chat.</p>
+      <div class="install-cmd" aria-label="Install command">
+        <span class="prompt">$</span>
+        <code id="install-sh">curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh</code>
+        <button class="copy" type="button" data-copy="#install-sh">Copy</button>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="playground.html">Try it now, no key needed</a>
+        <a class="btn btn-ghost" href="docs/user-guide.html">Read the guide</a>
+      </div>
+      <div class="hero-meta"><span>{{providers}} built-in providers</span><span>{{systemsCount}} core systems</span><span>{{testFiles}} test files</span></div>
+    </div>
+    <div class="hero-visual">
+      <img src="assets/screenshots/real-model-web-task-dark.png" width="1280" height="800" alt="The OASIS web app after a real task: it read two files, edited stats.mjs and its test, ran the tests twice, reviewed the diff and reported that all three tests pass, with an Undo button and the changed files listed on the right.">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="stats" aria-label="OASIS by the numbers, counted from the main branch">
+      <div class="stat"><strong>{{modules}}</strong><span>runtime modules</span></div>
+      <div class="stat"><strong>{{linesK}}</strong><span>lines of runtime code</span></div>
+      <div class="stat"><strong>{{testFiles}}</strong><span>test files</span></div>
+      <div class="stat"><strong>{{providers}}</strong><span>built-in providers</span></div>
+      <div class="stat"><strong>{{skills}}</strong><span>bundled skills</span></div>
+      <div class="stat"><strong>{{docs}}</strong><span>documentation guides</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">What it does</p>
+    <h2 class="section-title">One runtime for every kind of work</h2>
+    <p class="lede">OASIS is not tied to one kind of task or one model vendor. The model proposes; the runtime decides which tools exist, what needs your approval and what counts as evidence.</p>
+    <div class="grid grid-4" style="margin-top:36px">
+      <article class="card feature"><div class="art"><img src="assets/art/card-software-dark.svg" alt="A diff replaces a wrong discount line, npm test runs, two tests pass and a checkpoint is ready to rewind." loading="lazy"></div><div class="body"><h3>Software</h3><p>Reads and edits code, runs tests, reviews diffs, works in git worktrees and checkpoints every edit so <code>/rewind</code> undoes a turn.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-research-dark.svg" alt="Three sources change from fetching to opened, and a citation of a page that was never opened is flagged." loading="lazy"></div><div class="body"><h3>Research</h3><p>Web search, page fetching and a browser it can drive. An evidence ledger flags any claim that cites a page the agent never opened.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-data-dark.svg" alt="A bar chart grows while chips read python analyze.py exit 0 and every number printed by code." loading="lazy"></div><div class="body"><h3>Data analysis</h3><p>CSV and spreadsheet analysis, charts and notebooks, with numbers computed by code it ran instead of mental arithmetic.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-writing-dark.svg" alt="A document fills with lines, then chips read summary.md saved and undo turn." loading="lazy"></div><div class="body"><h3>Writing</h3><p>Reads PDFs and images; saves reports, posts and slides as files you can review, diff and undo.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-automation-dark.svg" alt="Weekday tiles light up at 09:00 and OASIS posts a summary to a team chat channel." loading="lazy"></div><div class="body"><h3>Automation</h3><p>Routines on a schedule, cron or webhook; answers in Telegram, Slack, Discord and more; <code>/goal</code> keeps going until a condition holds.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-computer-dark.svg" alt="A cursor fills in a form field, clicks Save, and the result is checked with a screenshot." loading="lazy"></div><div class="body"><h3>Browser and computer use</h3><p>Drives a browser over CDP with the fast Obscura engine or Chrome, and (experimental) uses the mouse and keyboard.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-media-dark.svg" alt="A generated picture is revealed beside a moving speech waveform." loading="lazy"></div><div class="body"><h3>Media</h3><p>Image generation and text to speech through any OpenAI-compatible API, local servers included.</p></div></article>
+      <article class="card feature"><div class="art"><img src="assets/art/card-memory-dark.svg" alt="A recall question lights up two matching past sessions in a graph, and a skill is proposed." loading="lazy"></div><div class="body"><h3>Memory</h3><p>Memory across sessions, full-text recall of past chats, and repeatable work proposed as reviewable skills.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">How a task runs</p>
+    <h2 class="section-title">Plan. Act. Verify.</h2>
+    <p class="lede">A model saying "done" is not evidence. Before a reply ends a turn, completion gates check it against what the tools actually observed.</p>
+    <div class="pipeline" style="margin-top:32px"><img src="assets/art/pipeline-dark.svg" width="1280" height="300" alt="Five steps: ask in plain words with any model, plan the steps and any agents, act with tools, verify at the gate with tests and opened sources, and report with receipts." loading="lazy"></div>
+    <div class="steps">
+      <div class="step"><h3>Ask</h3><p>Plain words. The request becomes a task contract with acceptance criteria.</p></div>
+      <div class="step"><h3>Plan</h3><p>Steps, risks and whether to bring in specialist agents or a worktree.</p></div>
+      <div class="step"><h3>Act</h3><p>Shell, files, web, browser, MCP and connected apps, each behind permission checks.</p></div>
+      <div class="step"><h3>Verify</h3><p>Tests run, sources opened, numbers computed. Unbacked claims are flagged.</p></div>
+      <div class="step"><h3>Report</h3><p>A diff, an undo point and an optional signed receipt anyone can check.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Any model</p>
+      <h2 class="section-title">Bring a key, a local server, or nothing at all</h2>
+      <p class="lede">OASIS speaks the OpenAI, Responses and Anthropic protocols and ships {{providers}} provider presets: hosted APIs, gateways such as APInex and OpenRouter, and local servers like Ollama and llama.cpp.</p>
+      <ul class="checks">
+        <li><strong>No key yet?</strong> <code>oasis connect free</code> uses a free model that needs none, through the keyless Kilo Gateway.</li>
+        <li><strong>Fallback chains.</strong> When a provider fails or runs out of quota, the next model takes over, each with its own key. <code>oasis fallback check</code> tests the whole chain.</li>
+        <li><strong>Spend limits.</strong> Daily and monthly caps across every run, with warnings at 70% and 85%.</li>
+        <li><strong>Zero-budget mode.</strong> Guarantees no paid request is ever sent.</li>
+      </ul>
+      <div class="actions" style="margin-top:26px"><a class="btn btn-primary" href="playground.html">Open the playground</a><a class="btn btn-ghost" href="docs/configuration.html#model-providers">Provider setup</a></div>
+    </div>
+    <div class="shot"><img src="assets/art/providers-dark.svg" alt="Model providers OASIS connects to, grouped into hosted APIs, gateways and local servers." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split reverse">
+    <div>
+      <p class="eyebrow">Safe by design</p>
+      <h2 class="section-title">You stay in control of every action</h2>
+      <p class="lede">Repositories are untrusted until you say otherwise. Risky commands ask first, and you can see exactly what will change.</p>
+      <ul class="checks">
+        <li><strong>Permission modes</strong> from ask-every-time to fully autonomous, with rules per tool and path.</li>
+        <li><strong>Sandboxes:</strong> bubblewrap, macOS seatbelt, Docker or Podman, SSH machines or a cloud sandbox.</li>
+        <li><strong>Command rehearsal</strong> runs a command in a throwaway overlay and shows its real file changes before you approve.</li>
+        <li><strong>Secret shield</strong> keeps keys out of the model's context and out of logs.</li>
+        <li><strong>Checkpoints</strong> on every edit, so one keystroke undoes a whole turn.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="assets/screenshots/real-model-approval-dark.png" alt="An approval prompt in the OASIS web app asking before a command runs." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Work where you work</p>
+      <h2 class="section-title">One package, many front doors</h2>
+      <p class="lede">The same runtime behind a fast terminal agent, a local web app, a desktop app, editor integrations over ACP, a Node SDK, GitHub Actions and chat gateways.</p>
+      <ul class="checks">
+        <li><strong>Terminal:</strong> <code>oasis</code>, or <code>oasis -p "…"</code> for scripts and CI with JSON output.</li>
+        <li><strong>Web app:</strong> <code>oasis web --open</code> serves a full workspace on your own computer.</li>
+        <li><strong>Editors:</strong> Zed and JetBrains over ACP, plus the VS Code family.</li>
+        <li><strong>Agents talking to agents:</strong> MCP client and server, and the A2A protocol.</li>
+      </ul>
+      <div class="actions" style="margin-top:26px"><a class="btn btn-ghost" href="docs/interfaces.html">All interfaces</a></div>
+    </div>
+    <div class="shot"><video src="assets/demo/oasis-real-model-demo.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Terminal recording of OASIS fixing a bug with a real model: it reads files, edits, runs the tests and shows the result."></video></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta">
+      <img class="fen" src="assets/fen.svg" width="64" height="64" alt="Fen, the pixel-art fennec fox mascot of OASIS">
+      <h2>Ready when you are</h2>
+      <p class="lede">Install in one line, or talk to a free model in the playground right now. No account and no key.</p>
+      <div class="actions"><a class="btn btn-primary" href="install.html">Install OASIS</a><a class="btn btn-ghost" href="playground.html">Open the playground</a><a class="btn btn-ghost" href="{{repo}}" rel="noopener">Star on GitHub</a></div>
+    </div>
+  </div>
+</section>
