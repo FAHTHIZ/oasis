@@ -54,11 +54,12 @@ export function resolveFallbackConfig(entry, baseConfig, env = process.env) {
   if (!preset) return null;
   const apiKey = preset.keyEnv.length ? firstKey(preset.keyEnv, env) : '';
   // Local servers (Ollama, vLLM) accept an optional key; hosted ones need one.
-  if (preset.keyEnv.length && !apiKey && !preset.local) return null;
+  // Keyless public endpoints (Kilo's :free models) answer without one.
+  if (preset.keyEnv.length && !apiKey && !preset.local && !preset.keyless) return null;
   const next = { ...baseConfig };
   for (const key of MODEL_SPECIFIC_KEYS) delete next[key];
   const baseURL = String(env['OASIS_FALLBACK_' + entry.provider.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_BASE_URL'] || preset.baseURL).replace(/\/+$/, '');
-  return { ...next, protocol: preset.protocol, baseURL, apiKey, model: entry.model, fallbackProvider: entry.provider };
+  return { ...next, protocol: preset.protocol, baseURL, apiKey, model: entry.model, fallbackProvider: entry.provider, ...(!apiKey && preset.keyless ? { keyless: true } : {}) };
 }
 
 const NETWORK_OR_STALL = /\b(429|500|502|503|504|529)\b|overload|rate.?limit|capacity|unavailable|bounded retries|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|fetch failed|stream stalled|timed out after \d+ seconds waiting/i;
@@ -72,6 +73,8 @@ export function fallbackReason(error, { onFallbackProvider = false } = {}) {
   if (!error || error.name === 'AbortError') return '';
   // Zero-budget mode refused this route before sending: try the next one.
   if (error.code === 'OASIS_ZERO_BUDGET_BLOCKED') return 'paid';
+  // A used-up daily or monthly spend cap: a free model later in the chain may still run.
+  if (error.code === 'OASIS_SPEND_LIMIT') return 'spend';
   // The quota ledger skipped a route that is out of quota, without a request.
   if (error.code === 'OASIS_QUOTA_COOLDOWN') return 'rate';
   // A request or token budget is a stop for the whole run, not this model.
@@ -101,7 +104,8 @@ export const FALLBACK_REASON_TEXT = Object.freeze({
   model: 'is not available',
   server: 'is overloaded or unreachable',
   auth: 'rejected its API key',
-  paid: 'is not proven free (zero-budget mode)'
+  paid: 'is not proven free (zero-budget mode)',
+  spend: 'is over the daily or monthly spend limit'
 });
 
 // Exponential backoff with jitter for transient errors (429, 5xx, network
