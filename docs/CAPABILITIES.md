@@ -51,6 +51,7 @@ performance claim.
 | Memory across sessions, `session_search`, `/learning` skill proposals | Released, lightly tested | [Extending OASIS](EXTENDING.md) |
 | `/goal` (keep working until a condition holds), routines and schedules (`oasis schedule`) | Released, lightly tested | [User guide](USER-GUIDE.md) |
 | General-purpose system prompt with rules for research, data and writing deliverables | Released, lightly tested | [Workflows](WORKFLOWS.md#split-work-across-agents) |
+| `oasis_guide`: the agent looks up its own version, model, tools, skills, agent types, commands and bundled guides instead of guessing | Released, lightly tested | [User guide](USER-GUIDE.md) |
 
 ## Tasks, outcomes and learning
 
