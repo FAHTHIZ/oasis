@@ -294,7 +294,7 @@ function patchTurn(section, turn, { folded }) {
   wanted.forEach((row, index) => { if (rows.children[index] !== row) rows.insertBefore(row, rows.children[index] || null); });
   const files = section.querySelector('.trace-files');
   files.hidden = !turn.files.length;
-  files.textContent = turn.files.length ? 'Changed ' + turn.files.join(', ') : '';
+  files.textContent = turn.files.length ? 'Changed ' + turn.files.join(', ') + (turn.stats.added || turn.stats.removed ? ' · +' + turn.stats.added + ' −' + turn.stats.removed : '') : '';
   const error = section.querySelector('.trace-error');
   error.hidden = !turn.error;
   error.textContent = turn.error ? turn.error.split('\n')[0] : '';
@@ -309,7 +309,7 @@ function rowFor(turn, step) {
     row.dataset.key = key;
     const button = el('button', 'trace-step');
     button.type = 'button';
-    button.innerHTML = '<span class="trace-kind" aria-hidden="true"></span><span class="trace-label"></span><span class="trace-target"></span><span class="trace-track" aria-hidden="true"><i></i></span><span class="trace-dur"></span>';
+    button.innerHTML = '<span class="trace-kind" aria-hidden="true"></span><span class="trace-label"></span><span class="trace-mid"><span class="trace-target"></span><span class="trace-lines"></span></span><span class="trace-track" aria-hidden="true"><i></i></span><span class="trace-dur"></span>';
     button.addEventListener('click', () => toggleRow(row));
     const detail = el('div', 'trace-detail');
     detail.hidden = true;
@@ -325,6 +325,12 @@ function rowFor(turn, step) {
   button.querySelector('.trace-label').textContent = step.label;
   const target = step.target && !step.label.includes(step.target) ? step.target : '';
   button.querySelector('.trace-target').textContent = target;
+  // Edits say how much they changed, as the chat's "+8 −1" does.
+  const lines = button.querySelector('.trace-lines');
+  if (lines) {
+    lines.replaceChildren(...(step.lines ? [el('span', step.lines.added ? 'add' : 'zero', '+' + step.lines.added), el('span', step.lines.removed ? 'del' : 'zero', '−' + step.lines.removed)] : []));
+    lines.hidden = !step.lines;
+  }
   // The narrow panel cuts the label and target short ("List ..."): hover shows them whole.
   button.title = target ? step.label + ' ' + target : step.label;
   const bar = button.querySelector('.trace-track i');
@@ -339,7 +345,7 @@ function rowFor(turn, step) {
   durEl.textContent = step.outcome === 'running' ? (step.tool.waiting ? 'waiting' : dur(ran) || '…') : dur(ran);
   durEl.title = waited ? 'Ran ' + (dur(ran) || '<0.1s') + ' after waiting ' + dur(waited) + ' for your approval' : '';
   button.setAttribute('aria-expanded', String(state.open.has(row.dataset.key)));
-  button.setAttribute('aria-label', step.label + (target ? ', ' + target : '') + ', ' + OUTCOME_TEXT[step.outcome] + (ran !== null ? ', ' + (dur(ran) || 'under 0.1 seconds') : '') + (waited ? ', waited ' + dur(waited) + ' for approval' : ''));
+  button.setAttribute('aria-label', step.label + (target ? ', ' + target : '') + (step.lines ? ', ' + step.lines.added + ' lines added, ' + step.lines.removed + ' removed' : '') + ', ' + OUTCOME_TEXT[step.outcome] + (ran !== null ? ', ' + (dur(ran) || 'under 0.1 seconds') : '') + (waited ? ', waited ' + dur(waited) + ' for approval' : ''));
   renderLanes(row, step);
   if (state.open.has(row.dataset.key)) fillDetail(row, step);
   return row;

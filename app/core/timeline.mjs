@@ -52,11 +52,23 @@ const TEST_RUNNERS = new Set(['pytest', 'tox', 'nox', 'vitest', 'jest', 'mocha',
 function words(value) { return String(value).replace(/[_-]+/g, ' ').trim(); }
 
 // A short hint shown next to the label: the file, pattern, command or URL.
+// The workspace folder of the running agent. Tools often get absolute paths
+// ("/home/me/app/src/a.js"); the feed shows them relative ("src/a.js").
+let workspaceRoot = '';
+export function setWorkspaceRoot(root) { workspaceRoot = String(root || '').replaceAll(String.fromCharCode(92), '/').replace(/\/+$/, ''); }
+export function shortPath(value) {
+  const text = String(value || '');
+  if (!workspaceRoot) return text;
+  const normal = text.replaceAll(String.fromCharCode(92), '/');
+  if (normal === workspaceRoot) return '.';
+  return normal.startsWith(workspaceRoot + '/') ? normal.slice(workspaceRoot.length + 1) : text;
+}
+
 export function summarizeArgs(name, args = {}) {
   if (!args || typeof args !== 'object') return '';
-  if (args.pattern) return args.pattern + (args.path ? '  in ' + args.path : '');
+  if (args.pattern) return args.pattern + (args.path ? '  in ' + shortPath(args.path) : '');
   // The project root ("." or "./") says nothing next to "Listed project files".
-  if (args.path || args.file_path) return /^\.\/?$/.test(String(args.path || args.file_path)) ? '' : String(args.path || args.file_path) + (args.offset ? ':' + args.offset : '');
+  if (args.path || args.file_path) return /^\.\/?$/.test(shortPath(args.path || args.file_path)) ? '' : shortPath(args.path || args.file_path) + (args.offset ? ':' + args.offset : '');
   if (args.url) return String(args.url);
   if (name === 'task' && args.description) return String(args.description).slice(0, 100);
   if (args.name) return String(args.name);

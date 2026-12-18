@@ -548,9 +548,22 @@ async function readJsonBody(req, limit = MAX_BODY_BYTES) {
 // A saved session as the web app's timeline: prose plus the steps behind it,
 // so a task reopened in another browser (or after the browser forgot it) shows
 // the same execution groups as the live view instead of only the text.
-export function savedSessionDisplay(messages = [], { maxEntries = 400 } = {}) {
+// The event log (src/event-stream.mjs) supplies when each step started and
+// ended and when each turn began, so the reopened Activity panel keeps its
+// waterfall and durations and the chat its "Worked for" line.
+export function savedSessionDisplay(messages = [], { maxEntries = 400, events = [] } = {}) {
   const display = [];
   const byCall = new Map();
+  const callAt = new Map();
+  const resultAt = new Map();
+  const turnStarts = [];
+  for (const event of Array.isArray(events) ? events : []) {
+    const at = Date.parse(event && event.at);
+    if (!Number.isFinite(at)) continue;
+    if (event.type === 'tool_call' && event.id && !callAt.has(String(event.id))) callAt.set(String(event.id), at);
+    else if (event.type === 'tool_result' && event.id) resultAt.set(String(event.id), at);
+    else if (event.type === 'turn_start' && (event.origin || 'person') === 'person') turnStarts.push(at);
+  }
   for (const item of Array.isArray(messages) ? messages : []) {
     if (!item || typeof item !== 'object') continue;
     const text = typeof item.content === 'string' ? item.content : '';
@@ -566,7 +579,13 @@ export function savedSessionDisplay(messages = [], { maxEntries = 400 } = {}) {
         let args = {};
         try { args = safeToolActivityArgs(JSON.parse(call.function.arguments || '{}')); } catch { args = {}; }
         const tool = { id: String(call && call.id || 'step_' + display.length + '_' + tools.length).slice(0, 160), name, args, label: labelToolActivity(name, args), ok: true };
-        if (call && call.id) byCall.set(String(call.id), tool);
+        if (call && call.id) {
+          byCall.set(String(call.id), tool);
+          const started = callAt.get(String(call.id));
+          const ended = resultAt.get(String(call.id));
+          if (started !== undefined) tool.startedAt = started;
+          if (started !== undefined && ended !== undefined) tool.endedAt = Math.max(started, ended);
+        }
         tools.push(tool);
       }
       if (!text.trim() && !tools.length) continue;
@@ -581,7 +600,35 @@ export function savedSessionDisplay(messages = [], { maxEntries = 400 } = {}) {
       tool.content = shown.length > 2000 ? shown.slice(0, 2000) + '\n…' : shown;
     }
   }
+  // Turn times only when every typed request has its turn_start, so a log
+  // from a different run never shifts a turn onto the wrong request.
+  const users = display.filter((entry) => entry.role === 'user');
+  if (users.length && users.length === turnStarts.length) {
+    users.forEach((entry, index) => { entry.at = turnStarts[index]; });
+    const withWorked = [];
+    const flush = (start, steps) => {
+      const ends = steps.flatMap((tool) => [tool.endedAt, tool.startedAt]).filter(Number.isFinite);
+      const end = ends.length ? Math.max(...ends) : null;
+      if (end !== null && end - start >= 1000) withWorked.push({ role: 'worked', content: 'Worked for ' + formatWorked(end - start), at: end });
+    };
+    let start = null; let steps = [];
+    for (const entry of display) {
+      if (entry.role === 'user') { if (start !== null) flush(start, steps); start = entry.at; steps = []; }
+      else if (entry.tools) steps.push(...entry.tools);
+      withWorked.push(entry);
+    }
+    if (start !== null) flush(start, steps);
+    return withWorked.slice(-maxEntries);
+  }
   return display.slice(-maxEntries);
+}
+
+function formatWorked(ms) {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return seconds + 's';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + 'm ' + (seconds % 60) + 's';
+  return Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm';
 }
 
 export function summarizeToolResult(result) {
@@ -2766,7 +2813,9 @@ export function createOasisWebServer(options = {}) {
       const messages = saved.messages.filter((item) => ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
         .map((item) => ({ role: item.role, content: (item.role === 'user' ? userFacingPrompt(item.content) : item.content.trim() ? item.content : '').slice(0, MAX_STREAMED_REPLY_CHARS) }))
         .filter((item) => item.content);
-      json(res, 200, { id, updatedAt: saved.updatedAt, messages, display: savedSessionDisplay(saved.messages) });
+      let events = [];
+      try { events = await (await import('./event-stream.mjs')).readEvents(activeRoot, id, { env }); } catch { events = []; }
+      json(res, 200, { id, updatedAt: saved.updatedAt, messages, display: savedSessionDisplay(saved.messages, { events }) });
       return;
     }
 

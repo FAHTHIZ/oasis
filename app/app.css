@@ -1048,6 +1048,12 @@ html.lite .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:v
 .trace-row.fail .trace-label{color:var(--danger)}
 .trace-row.skip .trace-label{color:var(--muted)}
 .trace-brief{font-weight:400;color:var(--muted)}
+.trace-mid{display:flex;align-items:center;gap:6px;min-width:0}
+.trace-lines{flex:none;display:inline-flex;gap:4px;font:11px var(--mono);font-variant-numeric:tabular-nums}
+.trace-lines[hidden]{display:none}
+.trace-lines .add{color:var(--accent-2)}
+.trace-lines .del{color:var(--danger)}
+.trace-lines .zero{color:var(--faint);opacity:.7}
 .trace-target{font:11.5px var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .trace-track{position:relative;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%)}
 .trace-track i{position:absolute;top:4px;height:6px;min-width:2px;border-radius:3px;background:var(--accent-2)}
@@ -1071,9 +1077,9 @@ html.lite .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:v
 .live-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg);animation:pulse 1.2s ease-in-out infinite}
 .count.bad{color:var(--danger)}
 /* Narrow panels: the waterfall folds away, duration stays. */
-@container (max-width:340px){.trace-step{grid-template-columns:22px minmax(0,1fr) 46px}.trace-target,.trace-track,.trace-ruler,.trace-model{display:none}}
+@container (max-width:340px){.trace-step{grid-template-columns:22px minmax(0,1fr) 46px}.trace-mid,.trace-track,.trace-ruler,.trace-model{display:none}}
 .panel{container-type:inline-size}
-@media (max-width:420px){.trace-step{grid-template-columns:22px minmax(0,1fr) 46px}.trace-target,.trace-track,.trace-ruler,.trace-model{display:none}}
+@media (max-width:420px){.trace-step{grid-template-columns:22px minmax(0,1fr) 46px}.trace-mid,.trace-track,.trace-ruler,.trace-model{display:none}}
 @media (prefers-reduced-motion:reduce){.live-dot,.trace-row.running .trace-track i{animation:none}}
 
 /* Shown by boot-watchdog.js when the app's modules fail to load. */
@@ -1163,6 +1169,7 @@ html.lite .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:v
 .trace-sub.running .trace-track i{animation:pulse 1.2s ease-in-out infinite}
 .trace-lines{font:11px var(--mono);display:flex;gap:4px}
 .trace-lines .add{color:var(--accent-2)}.trace-lines .del{color:var(--danger)}
+.trace-lines .zero{color:var(--faint);opacity:.7}
 .trace-lane-report{margin:6px 6px 0;padding:6px 8px;border-radius:var(--r-sm);background:var(--sunken);font-size:12px;line-height:1.45;color:var(--text-2);overflow-wrap:anywhere}
 .trace-lane-report.branch{border-left:2px solid var(--warn)}
 .trace-lane-budget,.trace-lane-empty{margin:4px 6px 0;font:11px var(--mono);color:var(--faint)}

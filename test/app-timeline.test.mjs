@@ -381,3 +381,17 @@ test('a reopened chat knows whether its last turn changed files', async () => {
   assert.deepEqual(lastTurnEdits(display.slice(0, 3)), { edited: false, page: '' });
   assert.deepEqual(lastTurnEdits([{ role: 'user' }, { role: 'assistant', tools: [{ name: 'edit_file', ok: false, args: { path: 'a.html' } }] }]), { edited: false, page: '' });
 });
+
+test('shortPath shows paths relative to the workspace root', async () => {
+  const { setWorkspaceRoot, shortPath, summarizeArgs } = await import('../app/core/timeline.mjs');
+  setWorkspaceRoot('/tmp/proj/');
+  try {
+    assert.equal(shortPath('/tmp/proj/src/a.mjs'), 'src/a.mjs');
+    assert.equal(shortPath('/tmp/proj'), '.');
+    assert.equal(shortPath('/tmp/project/a.mjs'), '/tmp/project/a.mjs');
+    assert.equal(summarizeArgs('read', { path: '/tmp/proj/stats.mjs' }), 'stats.mjs');
+    assert.equal(summarizeArgs('grep', { pattern: 'x', path: '/tmp/proj/src' }), 'x  in src');
+    setWorkspaceRoot('');
+    assert.equal(shortPath('/tmp/proj/a.mjs'), '/tmp/proj/a.mjs');
+  } finally { setWorkspaceRoot(''); }
+});
