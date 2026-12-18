@@ -3090,7 +3090,7 @@ async function startWebWorkspace(root, args) {
 
 
 // Top-level commands, for the typo hint (`oasis doctr` -> doctor).
-const TYPO_COMMANDS = ['a2a', 'browser', 'control-room', 'acp', 'agents', 'app', 'auth', 'backups', 'batch', 'config', 'connect', 'diagnostics', 'doctor', 'eval', 'extensions', 'gateway', 'help', 'ide', 'import', 'init', 'insights', 'install', 'mcp', 'memory', 'models', 'permissions', 'plugins', 'purge', 'quota', 'restore', 'sessions', 'setup', 'skills', 'trust', 'ultrareview', 'uninstall', 'update', 'watch', 'web', 'completion', 'cloud', 'computer-use', 'daytona', 'modal', 'honcho', 'schedule', 'routines', 'exec', 'diff', 'deploy', 'profile', 'attempts', 'rehearse', 'instructions'];
+const TYPO_COMMANDS = ['a2a', 'browser', 'control-room', 'acp', 'agents', 'app', 'auth', 'backups', 'batch', 'config', 'connect', 'diagnostics', 'doctor', 'eval', 'extensions', 'gateway', 'help', 'ide', 'import', 'init', 'insights', 'install', 'mcp', 'memory', 'models', 'permissions', 'plugins', 'purge', 'quota', 'spend', 'fallback', 'restore', 'sessions', 'setup', 'skills', 'trust', 'ultrareview', 'uninstall', 'update', 'watch', 'web', 'completion', 'cloud', 'computer-use', 'daytona', 'modal', 'honcho', 'schedule', 'routines', 'exec', 'diff', 'deploy', 'profile', 'attempts', 'rehearse', 'instructions'];
 // One-word tasks that sit close to a command name but are real requests.
 const ONE_WORD_TASKS = new Set(['lint', 'test', 'tests', 'build', 'run', 'fix', 'format', 'review', 'explain', 'commit', 'refactor', 'deploy', 'debug', 'docs', 'start', 'stop', 'clean', 'check', 'plan', 'status', 'resume']);
 // Chat controls that only make sense inside a session (`oasis undo` used to
@@ -3516,6 +3516,31 @@ async function main() {
     return;
   }
   if (command === 'sessions') return await manageSessions(workspace, rest, { approve });
+  if (command === 'fallback') {
+    if (rest[0] !== 'check' || rest.includes('--help') || rest.includes('-h')) { stdout.write('Usage: oasis fallback check [--json] [--fallback-model ID[,ID...]] [--no-main]\n  Sends the main model and each fallback model the same inert tool-call probe as `oasis connect`, in parallel,\n  and reports which are ready. Nothing is executed. Exits 1 when a fallback model fails.\n'); if (rest[0] && rest[0] !== 'check') process.exitCode = 1; return; }
+    const { checkFallbackChain, formatFallbackCheck } = await import('./fallback-check.mjs');
+    const config = await loadConfig();
+    const flagAt = rest.indexOf('--fallback-model');
+    const flag = SESSION_OPTIONS.fallbackModel || (flagAt >= 0 ? String(rest[flagAt + 1] || '') : '');
+    const loaded = await (await import('./settings.mjs')).loadSettings(process.cwd()).catch(() => ({}));
+    // Same precedence as createSession: flag, then settings, then the saved connection.
+    const fallbackModel = flag || (loaded && loaded.fallbackModel) || (typeof config.fallbackModel === 'string' ? config.fallbackModel : '') || '';
+    const results = await checkFallbackChain({ config, fallbackModel, env: process.env, includeMain: !rest.includes('--no-main') });
+    if (rest.includes('--json')) stdout.write(JSON.stringify({ results }, null, 2) + '\n');
+    else stdout.write(formatFallbackCheck(results));
+    if (results.some((item) => item.role === 'fallback' && item.status === 'failed')) process.exitCode = 1;
+    return;
+  }
+  if (command === 'spend') {
+    const { formatSpendReport, readSpend, resetSpend, spendLimits, spendLedgerPath, spendLedgerEnabled } = await import('./spend-ledger.mjs');
+    if (rest.includes('--help') || rest.includes('-h')) { stdout.write('Usage: oasis spend [--json] [--reset]\n  Shows the estimated model spend of every OASIS session on this computer today and this month, against the\n  daily and monthly limits (OASIS_DAILY_BUDGET_USD, OASIS_MONTHLY_BUDGET_USD or settings "spendLimits").\n  At 70% and 85% of a limit OASIS warns; at 100% only free models (local, keyless, :free) are sent requests.\n  --reset clears the record. Stored in ' + spendLedgerPath(process.env) + '. OASIS_SPEND_LEDGER=off turns it off.\n'); return; }
+    if (rest.includes('--reset')) { stdout.write(resetSpend(process.env) ? 'Cleared the spend record.\n' : 'There was no spend record to clear.\n'); return; }
+    // User settings carry "spendLimits"; loading them registers the caps.
+    await (await import('./settings.mjs')).loadSettings(process.cwd()).catch(() => null);
+    if (rest.includes('--json')) { stdout.write(JSON.stringify({ enabled: spendLedgerEnabled(process.env), file: spendLedgerPath(process.env), limits: spendLimits({ env: process.env }), spent: readSpend({ env: process.env }) }, null, 2) + '\n'); return; }
+    stdout.write(formatSpendReport({ env: process.env }));
+    return;
+  }
   if (command === 'quota') {
     const { listRoutes, resetLedger, formatQuotaReport, ledgerPath, ledgerEnabled } = await import('./quota-ledger.mjs');
     if (rest.includes('--help') || rest.includes('-h')) { stdout.write('Usage: oasis quota [--json] [--reset [TEXT]]\n  Shows model usage today per provider, key and model, the limits providers last reported, and cooldowns.\n  --reset clears every record, or those whose provider, key fingerprint or model contains TEXT.\n  Stored in ' + ledgerPath(process.env) + '. OASIS_QUOTA_LEDGER=off turns recording off.\n'); return; }
