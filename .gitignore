@@ -33,3 +33,6 @@ __pycache__/
 # Desktop app staging and installers
 desktop/.stage/
 release/
+
+# Generated website (built by .github/workflows/pages.yml)
+website/dist/
