@@ -1,0 +1,96 @@
+<!--
+title: Systems
+description: How OASIS is built: the runtime's core systems, the source files behind each one, the provider registry and how a turn moves through them. Counted from the main branch at build time.
+nav: systems.html
+-->
+<div class="container page-intro">
+  <p class="eyebrow">How it is built</p>
+  <h1>{{systemsCount}} systems, one runtime</h1>
+  <p class="lede">The model proposes responses and tool calls. OASIS owns everything around them: which tools exist, how calls are routed, which actions need approval, how results return and what counts as verification evidence. This page is generated from <a class="try" href="docs/architecture.html">the architecture guide</a> and the source tree, so it matches the code on main.</p>
+</div>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="stats" aria-label="Counted from the main branch">
+      <div class="stat"><strong>{{modules}}</strong><span>modules in src/</span></div>
+      <div class="stat"><strong>{{lines}}</strong><span>lines of runtime code</span></div>
+      <div class="stat"><strong>{{testFiles}}</strong><span>test files</span></div>
+      <div class="stat"><strong>{{providers}}</strong><span>registry providers</span></div>
+      <div class="stat"><strong>{{skills}}</strong><span>bundled skills</span></div>
+      <div class="stat"><strong>{{docs}}</strong><span>guides</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">Layers</p>
+    <h2 class="section-title">From the front door to the file system</h2>
+    <p class="lede" style="margin-bottom:28px">Every interface talks to the same host runtime. The browser is an untrusted client: it asks the host for work and never gets a shell of its own.</p>
+    <div class="layers">
+      <div class="layer"><strong>Interfaces</strong><div><span class="tag">terminal</span><span class="tag">web app</span><span class="tag">desktop</span><span class="tag">ACP editors</span><span class="tag">VS Code family</span><span class="tag">Node SDK</span><span class="tag">GitHub Action</span><span class="tag">chat gateways</span><span class="tag">A2A</span><span class="tag">MCP server</span></div></div>
+      <div class="layer"><strong>Orchestration</strong><div><span class="tag">sessions</span><span class="tag">task contract</span><span class="tag">turn loop</span><span class="tag">subagents</span><span class="tag">workflows</span><span class="tag">completion gates</span><span class="tag">steering</span><span class="tag">compaction</span></div></div>
+      <div class="layer"><strong>Model layer</strong><div><span class="tag">provider registry</span><span class="tag">3 wire protocols</span><span class="tag">streaming</span><span class="tag">retries</span><span class="tag">fallback chain</span><span class="tag">circuit breaker</span><span class="tag">quota and spend ledgers</span><span class="tag">routing</span></div></div>
+      <div class="layer"><strong>Tools and policy</strong><div><span class="tag">schema validation</span><span class="tag">permissions</span><span class="tag">command risk</span><span class="tag">sandboxes</span><span class="tag">secret shield</span><span class="tag">rehearsal</span><span class="tag">MCP</span><span class="tag">plugins</span><span class="tag">hooks</span><span class="tag">skills</span></div></div>
+      <div class="layer"><strong>Evidence</strong><div><span class="tag">evidence ledger</span><span class="tag">claim ledger</span><span class="tag">independent reviews</span><span class="tag">diagnostics</span><span class="tag">mutation probes</span><span class="tag">receipts</span></div></div>
+      <div class="layer"><strong>State</strong><div><span class="tag">session history</span><span class="tag">checkpoints</span><span class="tag">memory</span><span class="tag">intent journal</span><span class="tag">effects</span><span class="tag">settings and trust</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">A typical agent turn</p>
+    <h2 class="section-title">What happens between your request and the answer</h2>
+    <div class="steps">
+      <div class="step"><h3>Load</h3><p>An interface creates or resumes a project-scoped session; provider, settings, permission rules and tools load.</p></div>
+      <div class="step"><h3>Contract</h3><p>The request is read into a task spec with intent, risk, deliverables and acceptance criteria.</p></div>
+      <div class="step"><h3>Request</h3><p>The model gets the context and the tools its protocol supports, with retries, fallback and budgets.</p></div>
+      <div class="step"><h3>Check the call</h3><p>Each tool call is validated against its schema, then passes permission and safety checks.</p></div>
+      <div class="step"><h3>Run</h3><p>Approved tools act on the workspace or an integration; results go back to the model.</p></div>
+      <div class="step"><h3>Gate</h3><p>Before a final answer ends the turn, completion gates check it against the acceptance criteria and what the tools observed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">Every system</p>
+    <h2 class="section-title">The components, with their source</h2>
+    <div class="system-tools">
+      <label class="sr-only" for="system-filter">Filter systems</label>
+      <input id="system-filter" type="search" placeholder="Filter by name, file or idea, for example sandbox or memory" data-system-filter>
+      <span class="muted" data-system-count aria-live="polite">{{systemsCount}} of {{systemsCount}}</span>
+    </div>
+    <div class="systems">
+{{systemCards}}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">Provider registry</p>
+    <h2 class="section-title">{{providers}} providers built in</h2>
+    <p class="lede" style="margin-bottom:24px">Each one is usable as <code>--model id:MODEL</code> or as a fallback, with its own key variable. Any other OpenAI-compatible or Anthropic-compatible endpoint works through <code>oasis connect URL</code>.</p>
+    <ul class="providers">{{providerList}}</ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Quality</p>
+      <h2 class="section-title">Tested like infrastructure</h2>
+      <ul class="checks">
+        <li><strong>{{testFiles}} test files</strong> on Node's built-in runner, plus end-to-end tours of the web app in CI.</li>
+        <li><strong>Lint with zero warnings</strong> enforced on every change.</li>
+        <li><strong>Docs are tested too:</strong> a doc that names a missing file or heading fails the build.</li>
+        <li><strong>Reliability lab:</strong> fault injection and a scenario scorecard for crashes, stalls and flaky providers.</li>
+        <li><strong>Signed receipts</strong> let anyone check what an agent run did with <code>oasis receipt verify</code>.</li>
+      </ul>
+      <div class="actions" style="margin-top:26px"><a class="btn btn-ghost" href="docs/reliability-lab.html">Reliability lab</a><a class="btn btn-ghost" href="docs/development-benchmarks.html">Benchmarks</a></div>
+    </div>
+    <div class="shot"><img src="assets/art/architecture.svg" alt="OASIS architecture: interfaces on top, the runtime with orchestration, tools and verification in the middle, and models, the workspace and integrations underneath." loading="lazy"></div>
+  </div>
+</section>
