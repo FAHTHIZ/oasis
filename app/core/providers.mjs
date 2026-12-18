@@ -16,6 +16,8 @@ export const PRESETS = {
   together: { label: 'Together AI', protocol: 'openai', baseURL: 'https://api.together.xyz/v1', model: '', keyHint: '' },
   fireworks: { label: 'Fireworks AI', protocol: 'openai', baseURL: 'https://api.fireworks.ai/inference/v1', model: '', keyHint: 'fw_…' },
   cerebras: { label: 'Cerebras', protocol: 'openai', baseURL: 'https://api.cerebras.ai/v1', model: '', keyHint: 'csk-…' },
+  apinex: { label: 'APInex', protocol: 'openai', baseURL: 'https://api.apinex.bond/v1', model: '', keyHint: 'your APInex key', note: 'One key for many OpenAI-compatible models, from apinex.bond.' },
+  kilo: { label: 'Kilo Gateway (free, no key)', protocol: 'openai', baseURL: 'https://api.kilo.ai/api/gateway', model: 'kilo-auto/free', keyHint: 'not needed for :free models', note: 'Free models with no key. Add a Kilo key for the full catalogue.', publicModelList: true },
   nvidia: { label: 'NVIDIA NIM', protocol: 'openai', baseURL: 'https://integrate.api.nvidia.com/v1', model: '', keyHint: 'nvapi-…' },
   moonshot: { label: 'Moonshot (Kimi)', protocol: 'openai', baseURL: 'https://api.moonshot.ai/v1', model: '', keyHint: 'sk-…' },
   ollama: { label: 'Ollama (your computer)', protocol: 'openai', baseURL: 'http://localhost:11434/v1', model: 'qwen3-coder:30b', keyHint: 'not needed', note: 'Start Ollama with OLLAMA_ORIGINS=* so the app may reach it.' },

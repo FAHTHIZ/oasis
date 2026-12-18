@@ -15,6 +15,8 @@
 // protocol is one of the adapters in agent.mjs: openai-responses,
 // openai-compatible, anthropic (bedrock/vertex/foundry are configured through
 // cloud-providers.mjs). keyEnv lists environment variables tried in order.
+// keyless marks a public endpoint that also answers without a key, so a
+// fallback on it is used even when its key variable is unset.
 // catalog is the provider's id in the models.dev catalog (model-catalog.mjs),
 // used to look up context and output limits and prices for its models; a
 // custom gateway that serves another provider's models can name that id.
@@ -38,6 +40,11 @@ const BUILTIN = {
   together: { label: 'Together AI', catalog: 'togetherai', protocol: 'openai-compatible', baseURL: 'https://api.together.xyz/v1', keyEnv: ['TOGETHER_API_KEY'], model: '' },
   fireworks: { label: 'Fireworks AI', catalog: 'fireworks-ai', protocol: 'openai-compatible', baseURL: 'https://api.fireworks.ai/inference/v1', keyEnv: ['FIREWORKS_API_KEY'], model: '' },
   cerebras: { label: 'Cerebras', catalog: 'cerebras', protocol: 'openai-compatible', baseURL: 'https://api.cerebras.ai/v1', keyEnv: ['CEREBRAS_API_KEY'], model: '' },
+  // APInex (apinex.bond): one paid key for many OpenAI-compatible models.
+  apinex: { label: 'APInex', protocol: 'openai-compatible', baseURL: 'https://api.apinex.bond/v1', keyEnv: ['APINEX_API_KEY'], model: '' },
+  // Kilo's public gateway answers its :free models without a key (the free
+  // no-key choice in setup); a Kilo key unlocks the rest of its catalogue.
+  kilo: { label: 'Kilo Gateway', protocol: 'openai-compatible', baseURL: 'https://api.kilo.ai/api/gateway', keyEnv: ['KILO_API_KEY'], model: 'kilo-auto/free', keyless: true },
   nvidia: { label: 'NVIDIA NIM', catalog: 'nvidia', protocol: 'openai-compatible', baseURL: 'https://integrate.api.nvidia.com/v1', keyEnv: ['NVIDIA_API_KEY'], model: '' },
   ollama: { label: 'Ollama', protocol: 'openai-compatible', baseURL: 'http://127.0.0.1:11434/v1', keyEnv: ['OLLAMA_API_KEY'], model: '', local: { probe: '/api/tags', kind: 'ollama' } },
   lmstudio: { label: 'LM Studio', protocol: 'openai-compatible', baseURL: 'http://127.0.0.1:1234/v1', keyEnv: [], model: '', local: { probe: '/v1/models', kind: 'openai' } },
@@ -103,6 +110,8 @@ function userEntry(id, raw, base) {
     ...(raw.catalog !== undefined ? (/^[a-z0-9][a-z0-9.-]{0,59}$/.test(String(raw.catalog)) ? { catalog: String(raw.catalog) } : {}) : (base && base.catalog ? { catalog: base.catalog } : {})),
     ...(base && base.local ? { local: base.local } : {}),
     ...((raw.gateway !== undefined ? raw.gateway === true : base && base.gateway) ? { gateway: true } : {}),
+    // A public endpoint that answers without a key (its key variable is optional).
+    ...((raw.keyless !== undefined ? raw.keyless === true : base && base.keyless) ? { keyless: true } : {}),
     custom: true
   };
 }

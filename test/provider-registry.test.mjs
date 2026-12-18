@@ -107,3 +107,16 @@ test('a custom gateway can name the models.dev provider whose limits apply', asy
     assert.equal(providerForBaseURL('https://api.groq.com/openai/v1', {}), 'groq');
   } finally { useProviderSettings({}); }
 });
+
+test('APInex and the keyless Kilo gateway are built-in providers', () => {
+  assert.equal(BUILTIN_PROVIDERS.apinex.baseURL, 'https://api.apinex.bond/v1');
+  assert.equal(BUILTIN_PROVIDERS.apinex.protocol, 'openai-compatible');
+  assert.equal(providerApiKey('apinex', { APINEX_API_KEY: 'apx-test' }), 'apx-test');
+  assert.equal(providerForEndpoint('https://api.apinex.bond/v1'), 'apinex');
+  assert.equal(BUILTIN_PROVIDERS.kilo.baseURL, 'https://api.kilo.ai/api/gateway');
+  assert.equal(BUILTIN_PROVIDERS.kilo.model, 'kilo-auto/free');
+  assert.equal(providerApiKey('kilo', {}), '');
+  // Neither is a local server or a loopback gateway.
+  assert.ok(!BUILTIN_PROVIDERS.apinex.local && !BUILTIN_PROVIDERS.kilo.local);
+  assert.ok(!BUILTIN_PROVIDERS.apinex.gateway && !BUILTIN_PROVIDERS.kilo.gateway);
+});
