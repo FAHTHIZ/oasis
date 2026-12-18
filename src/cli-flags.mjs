@@ -5,6 +5,7 @@ import path from 'node:path';
 import { OUTPUT_FORMATS } from './headless.mjs';
 import { permissionModeList } from './permission-modes.mjs';
 import { normalizePermissionMode } from './settings.mjs';
+import { splitProviderModel } from './config.mjs';
 
 // `--model -p hi` would otherwise take -p as the model id. A flag value never
 // looks like a lone option (`-p`, `--print`, `--max-turns=3`).
@@ -210,6 +211,10 @@ export async function parseMainFlags(rawArgs, flags, SESSION_OPTIONS) {
     if (arg === '--model') {
       if (!rawArgs[i + 1] || looksLikeFlag(rawArgs[i + 1])) throw new Error('--model requires a model id.');
       SESSION_OPTIONS.model = takeValue();
+      // `--model kilo:kilo-auto/free`: that model on that registry provider, with its own key.
+      // The provider goes in the environment so subagents and background runs use it too.
+      const routed = splitProviderModel(SESSION_OPTIONS.model);
+      if (routed) { process.env.OASIS_MODEL_PROVIDER = routed.provider; SESSION_OPTIONS.model = routed.model; }
       continue;
     }
     if (arg === '--effort') {

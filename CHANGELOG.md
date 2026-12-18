@@ -8,6 +8,7 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 - Daily and monthly spend limits across every run: `OASIS_DAILY_BUDGET_USD`, `OASIS_MONTHLY_BUDGET_USD` or settings `spendLimits`. Spend is recorded per day in the config directory, `[spend]` notices appear at 70% and 85%, and at the limit paid requests are refused before they are sent while free and local routes keep working. `oasis spend` reports the totals ([Inference](docs/INFERENCE.md#daily-and-monthly-spend-limits)).
 - `oasis fallback check` probes the main model and every fallback model in parallel with an inert tool call and reports which are ready, which only fake tool calls in text, which fail and which lack a key. It exits non-zero when a fallback is unusable.
+- `--model provider:model` runs one model on a registry provider with that provider's own key and no saved setup, for example `oasis --model kilo:kilo-auto/free -p "…"`. Ollama tags such as `mistral:7b` keep their meaning.
 - APInex (`apinex:`, `APINEX_API_KEY`) and the Kilo Gateway (`kilo:`) providers. Kilo's free models, such as `kilo-auto/free`, work without a key, including as a fallback model.
 - A project website with a keyless playground, the full documentation and a map of every system, published to GitHub Pages from `website/`.
 
