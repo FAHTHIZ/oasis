@@ -467,6 +467,8 @@ Engineering benchmarks of the harness itself (tool-call repair, edit application
 
 ## Documentation
 
+The [OASIS website](https://fahthiz.github.io/oasis/) has every guide below as a searchable page, an architecture tour of the core systems and a [playground](https://fahthiz.github.io/oasis/playground.html) that runs on a free model with no key, or on your own key and endpoint.
+
 | Get started | Go deeper | Project |
 | --- | --- | --- |
 | [User guide](docs/USER-GUIDE.md) | [Architecture](docs/ARCHITECTURE.md) · [Task model](docs/TASK-MODEL.md) | [Capabilities and status](docs/CAPABILITIES.md) |
