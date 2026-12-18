@@ -1,4 +1,5 @@
 # Repository-wide ownership and review routing.
 # Enable branch protection / rulesets requiring Code Owner approval
-# for this file to become an enforced merge gate.
+# for these rules to become an enforced merge gate.
 * @FAHTHIZ
+/.github/CODEOWNERS @FAHTHIZ
