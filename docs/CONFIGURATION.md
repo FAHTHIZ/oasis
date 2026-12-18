@@ -300,6 +300,23 @@ non-zero when a fallback model is not usable, so it fits a CI or setup script.
 `--json` prints the results; `--fallback-model` checks a chain without saving it.
 Source: `src/fallback-check.mjs`.
 
+### One model on another provider: `--model provider:model`
+
+`--model` takes the same `provider:model` form as `--fallback-model`. The run
+uses that registry provider's address, protocol and its own key variable, with
+no saved setup needed; other keys in the environment are not sent to it.
+
+```
+oasis --model kilo:kilo-auto/free -p "summarize README.md"   # free, no key
+GROQ_API_KEY=... oasis --model groq:llama-3.3-70b-versatile
+```
+
+The provider is passed to subagents and background runs as
+`OASIS_MODEL_PROVIDER`, which you can also set yourself with a bare
+`--model`/`OASIS_MODEL`. An Ollama tag such as `mistral:7b` or `qwen3:latest`
+is not read as a provider: the part after the colon must be a model name, not a
+size or tag. A missing key stops the run with the variable to set.
+
 ### APInex and the Kilo Gateway
 
 Two more OpenAI-compatible providers are in the registry:
