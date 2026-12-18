@@ -364,7 +364,7 @@ async function doctorWorkspaceReport(root, status = {}) {
   ]);
   stdout.write('  Custom commands: ' + commands.size + '; agents: ' + Object.keys(agents).length + '; output styles: ' + Object.keys(styles).length + '\n');
   if (!commandAvailable('git')) problems.push('git is not installed; checkpoints still work, but git context and /review do not.');
-  const pending = status.nodeOK === false ? 'Install Node.js ' + MIN_NODE_VERSION.replace(/\.0$/, '') + ' or newer to finish.' : status.modelConfigured === false ? 'One step left: run oasis setup to connect a model.' : '';
+  const pending = status.nodeOK === false ? 'Install Node.js ' + MIN_NODE_VERSION.replace(/\.0$/, '') + ' or newer to finish.' : status.modelConfigured === false ? 'One step left: run oasis setup to connect a model, or try a free one with no key: oasis --model kilo:kilo-auto/free.' : '';
   stdout.write('\n' + (problems.length ? 'Problems found:\n' + problems.map((item) => '  - ' + item).join('\n') : (pending ? 'No other problems found. ' + pending : 'No problems found.')) + '\n');
 }
 

@@ -11,6 +11,12 @@ User-facing change history grouped by package version. Releases published as 1.0
 - `--model provider:model` runs one model on a registry provider with that provider's own key and no saved setup, for example `oasis --model kilo:kilo-auto/free -p "…"`. Ollama tags such as `mistral:7b` keep their meaning.
 - APInex (`apinex:`, `APINEX_API_KEY`) and the Kilo Gateway (`kilo:`) providers. Kilo's free models, such as `kilo-auto/free`, work without a key, including as a fallback model.
 - A project website with a keyless playground, the full documentation and a map of every system, published to GitHub Pages from `website/`.
+- The agent knows itself: a read-only `oasis_guide` tool reports its version, model, provider, loaded and deferred tools, MCP servers, skills, agent types, commands and slash commands, and reads or searches the bundled guides. The system prompt tells the model to call it for questions about OASIS instead of guessing, so smaller models answer accurately. In a clone it reads `docs/`; npm installs link to the same guides on the website.
+
+### Changed
+
+- Activity: edit steps show the lines they added and removed, each turn sums them next to the files it changed, and file paths are shown relative to the project.
+- Reopened sessions keep their step timings and "Worked for" durations, read from the session's event log.
 
 ## [0.13.0] - 2026-12-17
 
