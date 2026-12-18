@@ -288,7 +288,32 @@ other characters replaced by `_`). For fallbacks only,
 list. `provider:model` uses that registry provider with its own key, so the main
 key is never sent to another provider; a bare model runs on the current
 provider. Hosted providers without a key in the environment are skipped; local
-servers do not need one. Source: `src/fallback-chain.mjs`.
+servers do not need one. Keyless gateways (the Kilo Gateway, `kilo:kilo-auto/free`)
+also work without a key, so a free last resort is always available. Source:
+`src/fallback-chain.mjs`.
+
+`oasis fallback check` sends each model in the chain (and the main model, unless
+`--no-main`) one inert tool-call probe in parallel and reports which are ready,
+which reply but only fake tool calls in text, which fail (with the provider's
+reason) and which were skipped for a missing key. Nothing is executed. It exits
+non-zero when a fallback model is not usable, so it fits a CI or setup script.
+`--json` prints the results; `--fallback-model` checks a chain without saving it.
+Source: `src/fallback-check.mjs`.
+
+### APInex and the Kilo Gateway
+
+Two more OpenAI-compatible providers are in the registry:
+
+| Provider | Base URL | Key | Notes |
+|---|---|---|---|
+| `apinex` | `https://api.apinex.bond/v1` | `APINEX_API_KEY` | One key for many hosted models; paid. |
+| `kilo` | `https://api.kilo.ai/api/gateway` | `KILO_API_KEY` (optional) | Free models such as `kilo-auto/free` work without a key. |
+
+```
+export APINEX_API_KEY=...
+oasis --model apinex:<model id from the APInex dashboard>
+oasis --fallback-model kilo:kilo-auto/free
+```
 
 ### Advisor and mixture of agents
 

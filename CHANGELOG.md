@@ -4,6 +4,13 @@ User-facing change history grouped by package version. Releases published as 1.0
 
 ## Unreleased
 
+### Added
+
+- Daily and monthly spend limits across every run: `OASIS_DAILY_BUDGET_USD`, `OASIS_MONTHLY_BUDGET_USD` or settings `spendLimits`. Spend is recorded per day in the config directory, `[spend]` notices appear at 70% and 85%, and at the limit paid requests are refused before they are sent while free and local routes keep working. `oasis spend` reports the totals ([Inference](docs/INFERENCE.md#daily-and-monthly-spend-limits)).
+- `oasis fallback check` probes the main model and every fallback model in parallel with an inert tool call and reports which are ready, which only fake tool calls in text, which fail and which lack a key. It exits non-zero when a fallback is unusable.
+- APInex (`apinex:`, `APINEX_API_KEY`) and the Kilo Gateway (`kilo:`) providers. Kilo's free models, such as `kilo-auto/free`, work without a key, including as a fallback model.
+- A project website with a keyless playground, the full documentation and a map of every system, published to GitHub Pages from `website/`.
+
 ## [0.13.0] - 2026-12-17
 
 A stability release from a final pass over OASIS as a first-time user: research, data analysis, documents, writing, memory, the browser, routines, `/goal`, parallel agents, MCP, connectors, skills, voice and image attachments in the terminal, web app and desktop app. Unattended runs can now read the web, a new user can start with a free model that needs no key, and routines pause themselves after repeated failures, can skip a run when a cheap check finds nothing to do, and can run as an OS service that survives reboots.
