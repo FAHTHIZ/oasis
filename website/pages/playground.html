@@ -1,0 +1,101 @@
+<!--
+title: Playground
+description: Talk to a free model with no key, or bring your own key for APInex, OpenRouter, OpenAI or any OpenAI-compatible endpoint. Watch an agent plan, call tools and verify its answer in the browser.
+nav: playground.html
+wide: true
+scripts: assets/playground.js
+-->
+<div class="pg" data-playground>
+  <aside class="pg-side" aria-label="Playground settings">
+    <div class="pg-side-head">
+      <h1>Playground</h1>
+      <button class="pg-settings-toggle btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="pg-settings">Settings</button>
+    </div>
+    <p class="pg-intro">Starts on a free model with no key. Requests go straight from your browser to the endpoint you pick; nothing passes through this site.</p>
+    <form id="pg-settings" class="pg-settings" autocomplete="off" onsubmit="return false">
+      <label class="field"><span>Endpoint</span>
+        <select id="pg-preset">
+          <option value="kilo">Free: Kilo Gateway (no key)</option>
+          <option value="pollinations">Free: Pollinations (no key, slow)</option>
+          <option value="apinex">APInex (your key)</option>
+          <option value="openrouter">OpenRouter (your key)</option>
+          <option value="openai">OpenAI (your key)</option>
+          <option value="groq">Groq (your key)</option>
+          <option value="custom">Custom OpenAI-compatible URL</option>
+        </select>
+      </label>
+      <label class="field" id="pg-base-field"><span>Base URL</span><input id="pg-base" type="url" spellcheck="false" placeholder="https://…/v1"></label>
+      <label class="field" id="pg-key-field"><span>API key <em id="pg-key-hint">not needed</em></span>
+        <input id="pg-key" type="password" spellcheck="false" placeholder="Not needed for free endpoints">
+      </label>
+      <label class="check" id="pg-remember-field"><input id="pg-remember" type="checkbox"> <span>Remember the key on this device</span></label>
+      <label class="field"><span>Model <button class="link-btn" type="button" id="pg-refresh">Refresh list</button></span>
+        <input id="pg-model" list="pg-models" spellcheck="false" placeholder="model id">
+        <datalist id="pg-models"></datalist>
+      </label>
+      <div class="field"><span>Mode</span>
+        <div class="segmented" role="radiogroup" aria-label="Mode">
+          <label><input type="radio" name="pg-mode" value="agent" checked><span>Agent with tools</span></label>
+          <label><input type="radio" name="pg-mode" value="chat"><span>Plain chat</span></label>
+        </div>
+      </div>
+      <details class="pg-advanced">
+        <summary>Advanced</summary>
+        <label class="field"><span>System prompt</span><textarea id="pg-system" rows="6" spellcheck="false"></textarea></label>
+        <label class="field"><span>Temperature <output id="pg-temp-out">0.3</output></span><input id="pg-temp" type="range" min="0" max="1.5" step="0.1" value="0.3"></label>
+        <label class="field"><span>Max output tokens</span><input id="pg-max" type="number" min="64" max="32000" step="64" value="2048"></label>
+        <label class="field"><span>Max agent steps</span><input id="pg-steps" type="number" min="1" max="16" value="8"></label>
+        <label class="check"><input id="pg-stream" type="checkbox" checked> <span>Stream replies</span></label>
+      </details>
+      <div class="pg-tools" id="pg-tools-box">
+        <h2>Tools the agent can use</h2>
+        <ul>
+          <li><code>calculate</code> exact arithmetic, no guessing</li>
+          <li><code>search_wikipedia</code> find articles</li>
+          <li><code>read_wikipedia</code> open an article's summary</li>
+          <li><code>get_time</code> the current time in any zone</li>
+          <li><code>text_stats</code> count words and characters</li>
+        </ul>
+        <p>Tools run in your browser. After the answer, a verify step checks each cited link against the pages the agent actually opened, like the OASIS evidence ledger.</p>
+      </div>
+    </form>
+  </aside>
+
+  <section class="pg-main" aria-label="Conversation">
+    <div class="pg-bar">
+      <div class="pg-status" id="pg-status" role="status"><span class="dot"></span><span id="pg-status-text">Ready: free model, no key</span></div>
+      <div class="pg-bar-actions">
+        <button class="btn btn-ghost btn-sm" type="button" id="pg-code-btn" aria-expanded="false" aria-controls="pg-code">Code</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="pg-export">Export</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="pg-clear">Clear</button>
+      </div>
+    </div>
+    <div class="pg-code" id="pg-code" hidden>
+      <div class="pg-code-tabs" role="tablist">
+        <button role="tab" type="button" aria-selected="true" data-code-tab="oasis">OASIS</button>
+        <button role="tab" type="button" aria-selected="false" data-code-tab="curl">curl</button>
+        <button role="tab" type="button" aria-selected="false" data-code-tab="js">JavaScript</button>
+      </div>
+      <div class="code"><pre><code id="pg-code-text"></code></pre><button class="copy" type="button" data-copy="#pg-code-text">Copy</button></div>
+    </div>
+    <div class="pg-log" id="pg-log" aria-live="polite">
+      <div class="pg-empty" id="pg-empty">
+        <img class="fen" src="assets/fen.svg" width="56" height="56" alt="">
+        <h2>Ask anything</h2>
+        <p>Try an agent task. Watch it plan, call tools and check its own citations.</p>
+        <div class="pg-starters">
+          <button type="button" data-starter>Using Wikipedia, who designed the Eiffel Tower and how tall is it? Cite the page you read.</button>
+          <button type="button" data-starter>What is 18.5% of 2,749,300, and how many days are there between 2024-02-03 and 2026-12-18?</button>
+          <button type="button" data-starter>Plan a weekend project: a CLI that renames photos by the date they were taken. Give the steps and the risks.</button>
+          <button type="button" data-starter>Explain what a model-agnostic agent runtime is, in five short bullet points.</button>
+        </div>
+      </div>
+    </div>
+    <form class="pg-composer" id="pg-form">
+      <label class="sr-only" for="pg-input">Message</label>
+      <textarea id="pg-input" rows="1" placeholder="Ask OASIS to research, calculate, plan or explain…" required></textarea>
+      <button class="btn btn-primary pg-send" id="pg-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 4l7 7-1.4 1.4L13 7.8V20h-2V7.8l-4.6 4.6L5 11z"/></svg></button>
+    </form>
+    <p class="pg-foot">Free models rotate and may log prompts upstream; do not paste private data. For real work on your files, <a href="install.html">install OASIS</a>.</p>
+  </section>
+</div>
