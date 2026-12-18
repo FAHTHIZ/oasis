@@ -1,0 +1,163 @@
+<!--
+title: Use cases
+description: What you can build and get done with OASIS: cited research, debates, fact-checks, diagnosis, data analysis, documents, routines, chat bots, browser and desktop automation, multi-agent work and software.
+nav: use-cases.html
+-->
+<div class="container page-intro">
+  <p class="eyebrow">What you can make with it</p>
+  <h1>Use cases</h1>
+  <p class="lede">Every example below is a real command or request with the behaviour the runtime enforces. Copy one into your terminal after installing, or try the lighter ones in the playground.</p>
+  <nav class="toc-pills" aria-label="Jump to">
+    <a href="#think">Research and reasoning</a><a href="#data">Data and documents</a><a href="#automate">Automation</a><a href="#operate">Browser and desktop</a><a href="#build">Software and agents</a><a href="#connect">Connect other tools</a>
+  </nav>
+</div>
+
+<section class="section" id="think">
+  <div class="container">
+    <p class="eyebrow">Research and reasoning</p>
+    <h2 class="section-title">Answers that show their evidence</h2>
+    <div class="grid grid-2" style="margin-top:24px">
+      <article class="card case">
+        <h3>Research a question with cited sources</h3>
+        <div class="ask">oasis -p "Compare the three most-used open-source vector databases: licence, hosting options, last release date. Cite every source."</div>
+        <p>Searches and fetches pages, or drives a browser with <code>--browser</code>. The evidence ledger flags any claim that cites a page the agent never opened. <code>/deep-research</code> fans out to 3 to 6 parallel research agents and calls a claim corroborated only when two independent sources back it.</p>
+        <a class="try" href="playground.html?q=Using%20Wikipedia%2C%20when%20was%20the%20Eiffel%20Tower%20completed%20and%20who%20built%20it%3F%20Cite%20the%20page%20you%20read.">Try a small version in the playground →</a>
+      </article>
+      <article class="card case">
+        <h3>Debate a contested question</h3>
+        <div class="ask">/debate Does a four-day work week raise productivity? --rounds 2</div>
+        <p>Frames the strongest positions, runs one advocate per position with fetched, quoted evidence, rebuttal rounds, an independent fact-check of disputed points, and a judge with no tools ruling against a rubric.</p>
+        <a class="try" href="docs/workflows.html#debate-a-contested-question">How the debate works →</a>
+      </article>
+      <article class="card case">
+        <h3>Fact-check a text, file or page</h3>
+        <div class="ask">/factcheck drafts/press-release.md</div>
+        <p>Extracts each checkable claim, sends it to its own checker, then to an adversarial reviewer whose only job is to overturn the verdict. You get a table of verdicts, corrections and a weighted reliability score.</p>
+        <a class="try" href="docs/workflows.html#fact-check-a-text-file-or-page">Verdicts and scoring →</a>
+      </article>
+      <article class="card case">
+        <h3>Diagnose a problem</h3>
+        <div class="ask">/diagnose Signups fell 30% in the week of 9 November --agents 4</div>
+        <p>Competing hypotheses instead of the first plausible story: agents propose causes independently, others try to refute each one, and the evidence is scored as a Bayesian update. A weak margin is reported as "not settled".</p>
+        <a class="try" href="docs/workflows.html#diagnose-a-problem">The method →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="container">
+    <p class="eyebrow">Data and documents</p>
+    <h2 class="section-title">Numbers computed by code, files you can undo</h2>
+    <div class="grid grid-2" style="margin-top:24px">
+      <article class="card case">
+        <h3>Analyse data and produce a chart</h3>
+        <div class="ask">oasis -p "Read sales.csv. Report revenue by region and month, flag the three largest month-over-month drops, save a chart as report/revenue.png and the summary as report/summary.md."</div>
+        <p>The model computes numbers by running code. With the analysis pack, every figure in the analyst's report must have been printed by code it ran, or the report is sent back.</p>
+        <a class="try" href="playground.html?q=What%20is%2018.5%25%20of%202%2C749%2C300%2C%20and%20how%20many%20days%20are%20there%20between%202024-02-03%20and%202026-12-18%3F">Try exact maths in the playground →</a>
+      </article>
+      <article class="card case">
+        <h3>Write and revise documents</h3>
+        <div class="ask">oasis "Draft a one-page project update from notes/*.md for a non-technical audience. Save it as update.md, then list anything in the notes you left out."</div>
+        <p>Deliverables are files in your workspace, reviewable in the web app's Files and Changes panels and undone with <code>/rewind</code>. Reads PDFs and images; exports a session with <code>/export review.html</code>.</p>
+        <a class="try" href="docs/workflows.html#write-and-revise-documents">Writing workflow →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="automate">
+  <div class="container">
+    <p class="eyebrow">Automation</p>
+    <h2 class="section-title">Work that runs without you</h2>
+    <div class="grid grid-2" style="margin-top:24px">
+      <article class="card case">
+        <h3>Recurring routines</h3>
+        <div class="ask">oasis schedule add "every 1d" "Summarise yesterday's new GitHub issues in this repo and save the summary to digests/"</div>
+        <p>Cron expressions, RRULEs, intervals, one-off times and signed webhooks. <code>--precheck</code> skips a run at no token cost when nothing changed, and <code>oasis schedule install</code> keeps the scheduler running after a reboot.</p>
+        <a class="try" href="docs/workflows.html#automate-recurring-work">Routines →</a>
+      </article>
+      <article class="card case">
+        <h3>An assistant in your chat app</h3>
+        <div class="ask">oasis gateway telegram</div>
+        <p>Also Slack, Discord, Matrix, Signal, email, WhatsApp and Mattermost. Allowlisted users talk to an agent in a workspace on your machine, with approvals as buttons or typed replies.</p>
+        <a class="try" href="docs/gateways.html">Gateway setup →</a>
+      </article>
+      <article class="card case">
+        <h3>Keep going until it is true</h3>
+        <div class="ask">/goal all tests pass and the README documents every flag</div>
+        <p>A persistent goal: the agent keeps working across turns until the condition holds, checking it with real tools rather than its own say-so.</p>
+        <a class="try" href="docs/terminal.html">Terminal guide →</a>
+      </article>
+      <article class="card case">
+        <h3>CI and GitHub</h3>
+        <div class="ask">oasis -p --output-format json "Review this pull request for security issues"</div>
+        <p>Headless runs with JSON output, request, token and dollar budgets, a GitHub Action, and spend limits that hold across every run on the machine.</p>
+        <a class="try" href="docs/inference.html#request-and-token-budgets">Budgets →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="operate">
+  <div class="container">
+    <p class="eyebrow">Browser and desktop</p>
+    <h2 class="section-title">Hands on real interfaces</h2>
+    <div class="grid grid-2" style="margin-top:24px">
+      <article class="card case">
+        <h3>Test a website like a user</h3>
+        <div class="ask">oasis --browser "Open the staging site, walk through sign-up, and report every console error with a screenshot."</div>
+        <p>A browser over the DevTools protocol: the light Obscura engine when installed, Chrome otherwise. Every browser session is saved as an HTML recording.</p>
+        <a class="try" href="docs/browser.html">Browser guide →</a>
+      </article>
+      <article class="card case">
+        <h3>Use a desktop app (experimental)</h3>
+        <div class="ask">oasis --computer-use "Open the spreadsheet on the desktop and copy the totals row into totals.txt."</div>
+        <p>Screenshots, mouse and keyboard after one approval per session, or a private virtual screen on Linux with <code>--computer-use=virtual</code>.</p>
+        <a class="try" href="docs/computer-use.html">Computer use →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="build">
+  <div class="container">
+    <p class="eyebrow">Software and agents</p>
+    <h2 class="section-title">From one bug fix to a team of agents</h2>
+    <div class="grid grid-2" style="margin-top:24px">
+      <article class="card case">
+        <h3>Fix, test and review code</h3>
+        <div class="ask">oasis "Find out why the login test fails and fix it"</div>
+        <p>Reads and edits files, runs tests and builds, reviews diffs with <code>/review</code> and <code>/security-review</code>, runs a multi-reviewer <code>/audit</code>, commits and opens pull requests. The verification gate sends the agent back when it claims success without a passing check.</p>
+        <a class="try" href="docs/user-guide.html">User guide →</a>
+      </article>
+      <article class="card case">
+        <h3>Split work across agents</h3>
+        <div class="ask">Use three explore agents in parallel: one maps the API routes, one lists the database tables, one lists the background jobs. Then write ARCHITECTURE-NOTES.md from their reports.</div>
+        <p>Parallel or background subagents, each optionally in its own git worktree with a token, cost or step budget. Reports are checked against what each subagent's own tools showed.</p>
+        <a class="try" href="docs/subagents.html">Subagents →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="connect">
+  <div class="container">
+    <p class="eyebrow">Connect other tools</p>
+    <h2 class="section-title">OASIS inside your stack</h2>
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <thead><tr><th>To</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Let another agent framework call OASIS</td><td><code>oasis a2a serve</code> (<a href="docs/a2a.html">A2A</a>)</td></tr>
+          <tr><td>Call a remote A2A agent from OASIS</td><td>the <code>remote_agent</code> tool with <code>a2aAgents</code> in settings</td></tr>
+          <tr><td>Use OASIS from Zed, JetBrains or another ACP editor</td><td><code>oasis acp</code> (<a href="docs/interfaces.html">Interfaces</a>)</td></tr>
+          <tr><td>Expose OASIS's tools to an MCP client</td><td><code>oasis mcp serve</code></td></tr>
+          <tr><td>Embed OASIS in a Node.js program</td><td><code>import { query } from 'oasis-oss'</code></td></tr>
+          <tr><td>Run in CI or on GitHub issues</td><td><code>action.yml</code>, or <code>oasis cloud run "TASK"</code></td></tr>
+          <tr><td>Bring settings from other agent tools</td><td><code>oasis import</code> (<a href="docs/compatibility.html">Compatibility</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
