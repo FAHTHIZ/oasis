@@ -101,6 +101,8 @@ export function helpText() {
     '  oasis --allow-dangerously-skip-permissions  Add bypassPermissions to the Shift+Tab mode cycle',
     '  oasis -w [NAME]               Work in a new git worktree on its own branch',
     '  oasis quota [--json] [--reset [TEXT]]               Model usage today per provider, key and model; reported limits; cooldowns',
+    '  oasis fallback check [--json]                       Probe the main model and every fallback model with an inert tool call',
+    '  oasis spend [--json] [--reset]                      Estimated spend today and this month against the daily and monthly limits',
     '  oasis attempts 3 --verify "npm test" [--apply] TASK  Best-of-N: run the task in parallel worktrees, keep the attempt that passes your check',
     '  oasis diagnostics [PATH...] [--checker NAME] [--json]  Run type checkers/linters and list problems',
     '  oasis plan "task"             Inspect the workspace and produce a read-only implementation plan',
