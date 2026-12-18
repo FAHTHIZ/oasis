@@ -21,6 +21,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { getConfigDirectory } from './config.mjs';
 import { useProviderSettings } from './provider-registry.mjs';
+import { useSpendLimitSettings } from './spend-ledger.mjs';
 import { normalizePermissionMode } from './permission-modes.mjs';
 import { replaceFileDurably } from './atomic-write.mjs';
 import { BRIDGE_PROTOCOLS } from './hook-bridges.mjs';
@@ -465,6 +466,16 @@ export async function loadSettings(root, options = {}) {
     if ((scope === 'user' || scope === 'flag' || scope === 'managed') && settings.providers && typeof settings.providers === 'object' && !Array.isArray(settings.providers)) {
       result.providers = { ...(result.providers || {}), ...settings.providers };
     }
+    // Daily and monthly spend caps (src/spend-ledger.mjs) follow the person,
+    // not the repository: a cloned project cannot raise or clear them.
+    if ((scope === 'user' || scope === 'flag' || scope === 'managed') && settings.spendLimits && typeof settings.spendLimits === 'object' && !Array.isArray(settings.spendLimits)) {
+      const limits = { ...(result.spendLimits || {}) };
+      for (const key of ['dailyUsd', 'monthlyUsd']) {
+        const value = Number(settings.spendLimits[key]);
+        if (Number.isFinite(value) && value > 0) limits[key] = value;
+      }
+      result.spendLimits = limits;
+    }
     // Turning auto memory off is allowed even in untrusted workspaces; it never loosens anything.
     if (settings.autoMemory === false) result.autoMemory = false;
     if (settings.autoLearning === false) result.autoLearning = false;
@@ -851,6 +862,9 @@ export async function loadSettings(root, options = {}) {
   if (env.OASIS_SANDBOX_IMAGE && /^[A-Za-z0-9][A-Za-z0-9._\/:@-]{0,254}$/.test(env.OASIS_SANDBOX_IMAGE)) result.sandbox.image = env.OASIS_SANDBOX_IMAGE;
   // Fallback chains and configure_provider resolve names without a settings
   // object in hand, so the registry keeps the last loaded user providers.
-  if (options.applyProviders !== false) useProviderSettings(result.providers || {});
+  if (options.applyProviders !== false) {
+    useProviderSettings(result.providers || {});
+    useSpendLimitSettings(result.spendLimits || {});
+  }
   return result;
 }

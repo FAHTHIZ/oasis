@@ -131,6 +131,33 @@ or settings `maxRequests` and `maxTotalTokens`, or `OASIS_MAX_REQUESTS` and
 `--max-budget-usd` still caps estimated dollars. It is checked after each reply,
 because the price is only known from the reply's usage.
 
+## Daily and monthly spend limits
+
+`--max-budget-usd` covers one run. A spend limit covers every run on this
+computer:
+
+```
+export OASIS_DAILY_BUDGET_USD=2
+export OASIS_MONTHLY_BUDGET_USD=20
+```
+
+or settings `"spendLimits": { "dailyUsd": 2, "monthlyUsd": 20 }` (user, flag or
+managed scope; a managed limit cannot be raised by a project). Estimated spend
+is recorded per local day in `spend-ledger.json` in the OASIS config directory
+(file mode 0600, the last 400 days kept).
+
+- A `[spend]` notice is shown once a period when spend crosses 70% and 85% of a
+  limit.
+- At the limit, paid requests are refused before anything is sent. Free and
+  local routes still run, and the fallback chain moves to them with the reason
+  "spend limit reached". Headless JSON reports `error_spend_limit`.
+- `oasis spend` shows today, this month and the limits; `--json` prints the same
+  data and `--reset` clears the ledger.
+- `OASIS_SPEND_LEDGER=off` stops recording. Prices are the same estimates as the
+  run report, so treat the totals as a guide rather than an invoice.
+
+Source: `src/spend-ledger.mjs`.
+
 ## Usage and quota tracking
 
 Oasis records every model request in `<config dir>/quota-ledger.json`
