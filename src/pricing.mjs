@@ -1,6 +1,7 @@
 import { catalogPrice } from './model-catalog.mjs';
 import { LOCAL_MODEL_SERVER_PORTS, GATEWAY_PORTS } from './provider-registry.mjs';
 import { spend as spendBudget } from './budget-algebra.mjs';
+import { recordSpend, spendWarningText } from './spend-ledger.mjs';
 
 // Approximate model pricing (USD per million tokens) used for /cost and
 // --max-budget-usd. Override or extend with settings `pricing`:
@@ -112,6 +113,13 @@ export function recordBudgetSpend(session, amount, options = {}) {
   if (!Number.isSafeInteger(ledger.unknownRequests) || ledger.unknownRequests < 0) ledger.unknownRequests = 0;
   if (options.costKnown === false) ledger.unknownRequests += 1;
   if (session.budgetNode && delta > 0) spendBudget(session.budgetNode, { usd: delta }, { force: true });
+  // The daily and monthly caps across sessions (src/spend-ledger.mjs).
+  if (delta > 0) {
+    const recorded = recordSpend(delta, { env: session.providerEnv || process.env });
+    if (recorded && recorded.warnings.length) {
+      try { (session.hookMessages ||= []).push(...recorded.warnings.map(spendWarningText)); } catch { /* a frozen session object */ }
+    }
+  }
   const limit = Math.max(0, Number(session.maxBudgetUsd) || 0);
   if (options.enforce !== false && limit > 0 && ledger.spentUsd >= limit) throw new BudgetExceededError(ledger.spentUsd, limit);
   return ledger.spentUsd;

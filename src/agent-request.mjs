@@ -22,7 +22,8 @@ import { validateProtocol, validateBaseUrl } from './config.mjs';
 import { wrapModelFetch } from './fault-injection.mjs';
 import { GENAI_TOKEN_BUCKETS, currentTraceContext, genAiErrorType, genAiProviderName, genAiServer, genAiSpanNames, getTelemetry } from './telemetry.mjs';
 import { isAnthropicFamily, cloudEndpoint, cloudBody, cloudHeaders, cloudStreams } from './cloud-providers.mjs';
-import { assertZeroBudgetRoute, chargeRequestAttempt, recordTokenUsage } from './cost-policy.mjs';
+import { assertZeroBudgetRoute, chargeRequestAttempt, recordTokenUsage, routeCost } from './cost-policy.mjs';
+import { assertSpendAvailable } from './spend-ledger.mjs';
 import { quotaRoute, assertRouteAvailable, recordSuccess as recordQuotaSuccess, recordFailure as recordQuotaFailure, recordTokens as recordQuotaTokens } from './quota-ledger.mjs';
 import { parseFallbackChain, remainingFallbacks, fallbackReason, FALLBACK_REASON_TEXT } from './fallback-chain.mjs';
 import { runWithProviderBreaker, providerBreakerKey, isBreakerOpenError } from './circuit-breaker.mjs';
@@ -250,6 +251,7 @@ export async function requestCompletion(session, options = {}) {
 // One line per failed model, e.g. "daily free-tier quota used up (retry in 21h11m)".
 export function shortProviderReason(error) {
   if (error && error.code === 'OASIS_ZERO_BUDGET_BLOCKED') return 'refused by zero-budget mode, not sent (cost ' + error.cost + ')';
+  if (error && error.code === 'OASIS_SPEND_LIMIT') return 'not sent: the ' + error.period + ' spend limit is reached';
   if (isBreakerOpenError(error)) return 'skipped: it failed repeatedly just now (circuit breaker open' + (error.retryInSeconds > 0 ? ', next try in ' + error.retryInSeconds + 's' : '') + ')';
   return briefFailure(error && error.message || error, error && (error.status || error.statusCode));
 }
@@ -406,6 +408,9 @@ async function requestCompletionRawInner(session, options = {}) {
   // Zero-budget mode refuses a route not proven free before anything is sent;
   // the fallback chain then moves to the next entry.
   assertZeroBudgetRoute(budgetOwner, config, providerEnv);
+  // A daily or monthly spend cap that is used up refuses paid routes the same
+  // way; free ones still go through (src/spend-ledger.mjs).
+  assertSpendAvailable({ model: (config.fallbackProvider ? config.fallbackProvider + ':' : '') + (config.model || ''), isFree: () => routeCost(config, { session: budgetOwner, env: providerEnv }).cost === 'free', env: providerEnv });
   const nativeResponses = config.protocol === 'openai-responses';
   // schedule_wakeup only exists while a self-paced /loop is running.
   // Tools that can only answer "not available" right now are not sent: no
