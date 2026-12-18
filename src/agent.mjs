@@ -355,6 +355,7 @@ export async function createSession({ root, config, restore = null, permissionMo
   if (appendSystemPrompt) systemText += '\n\n' + String(appendSystemPrompt).slice(0, MAX_SYSTEM_PROMPT_CHARS);
   const session = {
     projectContextText: projectContext || '',
+    skillDescriptions: typeof visibleSkills === 'string' ? visibleSkills : '',
     createEnv: env,
     channels: channelEntries,
     root,

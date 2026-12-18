@@ -7,6 +7,7 @@ import { SHARED_TASK_TOOL_DEFINITIONS, SHARED_TASK_TOOL_NAMES, SHARED_TASK_READ_
 import { KNOWLEDGE_TOOL_DEFINITIONS, KNOWLEDGE_TOOL_NAMES, runKnowledgeTool } from './knowledge-board.mjs';
 import { RESEARCH_TOOL_DEFINITIONS, RESEARCH_TOOL_NAMES, RESEARCH_READ_ONLY_TOOL_NAMES, runResearchTool } from './research-tools.mjs';
 import { TASK_TOOL_DEFINITIONS, TASK_TOOL_NAMES, runTaskTool } from './task-tools.mjs';
+import { OASIS_GUIDE_DEFINITION, runOasisGuide } from './oasis-guide.mjs';
 
 const fn = (name, description, properties, required = []) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required, additionalProperties: false } } });
 
@@ -67,6 +68,7 @@ export const SESSION_TOOL_DEFINITIONS = [
       summary: { type: 'string', description: 'One or two sentences on the overall result.' } }, ['findings']),
   fn('wait_for_mcp_servers', 'Wait for MCP servers that are still connecting in the background, then list which servers are ready or failed. Call it before using an MCP tool that is not in your tool list yet.',
     { timeout_seconds: { type: 'integer', minimum: 1, maximum: 120, description: 'Default 30.' } }),
+  OASIS_GUIDE_DEFINITION,
   ...SHARED_TASK_TOOL_DEFINITIONS,
   ...KNOWLEDGE_TOOL_DEFINITIONS,
   ...RESEARCH_TOOL_DEFINITIONS,
@@ -74,7 +76,7 @@ export const SESSION_TOOL_DEFINITIONS = [
 ];
 
 export const SESSION_TOOL_NAMES = new Set(['tool_search', ...SESSION_TOOL_DEFINITIONS.map((tool) => tool.function.name)]);
-export const SESSION_READ_ONLY_TOOLS = ['wait_for_mcp_servers', 'report_findings', 'schedule_wakeup', 'enter_worktree', 'exit_worktree', 'tool_search', 'terminal_read', 'terminal_list', 'monitor_command', 'enter_plan_mode', 'notify', 'cron_list', ...SHARED_TASK_READ_ONLY_TOOL_NAMES, ...KNOWLEDGE_TOOL_NAMES, ...RESEARCH_READ_ONLY_TOOL_NAMES, ...TASK_TOOL_NAMES];
+export const SESSION_READ_ONLY_TOOLS = ['oasis_guide', 'wait_for_mcp_servers', 'report_findings', 'schedule_wakeup', 'enter_worktree', 'exit_worktree', 'tool_search', 'terminal_read', 'terminal_list', 'monitor_command', 'enter_plan_mode', 'notify', 'cron_list', ...SHARED_TASK_READ_ONLY_TOOL_NAMES, ...KNOWLEDGE_TOOL_NAMES, ...RESEARCH_READ_ONLY_TOOL_NAMES, ...TASK_TOOL_NAMES];
 const DEFAULT_TOOL_SEARCH_THRESHOLD = 25;
 // MCP schemas larger than this (about 3,000 tokens) also go behind tool_search,
 // however few tools there are. One browser-automation server alone is ~20k chars.
@@ -290,6 +292,7 @@ export function stopCron(session) {
 export async function runSessionTool(session, name, args, options = {}) {
   switch (name) {
     case 'tool_search': return searchTools(session, args);
+    case 'oasis_guide': return await runOasisGuide(session, args);
     case 'terminal_read': {
       if (!session.ptyManager) throw new Error('No PTY terminal sessions have been started in this OASIS session. Use run_command with interactive=true first.');
       return await session.ptyManager.read(args.id, { offset: args.offset, maxChars: args.max_chars, waitMs: Math.max(0, Math.min(30, Number(args.wait_seconds) || 0)) * 1000 });
