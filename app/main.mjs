@@ -7,7 +7,7 @@ import { SUBAGENT_STATUS_TEXT, friendlyBudget, workersByStep } from './core/suba
 import { createConnectorCard, connectIntent, splitServices, brandMark } from './core/connector-card.mjs';
 import { createSoundPlayer, soundAllowed } from './core/sound.mjs';
 import { sideWork, liveStatus, modelRequest, waitingLabel, thoughtMs, runSummary, reasoningHeadline, formatTokens } from './core/live-status.mjs';
-import { readableOutput, repeatsEarlierReply, stepOutcome, stepRan, stepLabel, summarizeArgs, toolKind, groupTitle, groupStats, formatDuration, thinkingLabel, thoughtLabel, thoughtHeadline, splitTextToolCall, elapsedSince, lastTurnEdits, describeInput, buildTimeline, groupTiming, runElapsed, timingSplit, stepResult, liveLabel, diffPreview, isPlanStep, feedSteps, loneCommandArg } from './core/timeline.mjs';
+import { readableOutput, repeatsEarlierReply, stepOutcome, stepRan, stepLabel, summarizeArgs, toolKind, groupTitle, groupStats, formatDuration, thinkingLabel, thoughtLabel, thoughtHeadline, splitTextToolCall, elapsedSince, lastTurnEdits, describeInput, buildTimeline, groupTiming, runElapsed, timingSplit, stepResult, liveLabel, diffPreview, isPlanStep, feedSteps, loneCommandArg, setWorkspaceRoot } from './core/timeline.mjs';
 import { IndexedDBStore, Workspace, diffStat, lineDiff } from './core/workspace.mjs';
 import { wordHighlights } from '../src/word-diff.mjs';
 import { Agent, answeredHistory, textOf } from './core/agent.mjs';
@@ -757,6 +757,7 @@ function labelForHost(host, baseURL = '') {
 async function refreshRuntimeStatus() {
   if (!RT || RT.needsToken) return;
   RT.status = await RT.client.api('/api/status');
+  setWorkspaceRoot(RT.status && RT.status.workspacePath);
   RT.entry = runtimeEntryFrom(RT.status);
   $('controlRoomButton').hidden = false;
 }
@@ -3322,7 +3323,7 @@ async function openRuntimeSession(item) {
   const projectId = workspace.project.id;
   // Newer servers send the timeline with its steps; older ones only the text.
   const shown = Array.isArray(saved.display) && saved.display.length
-    ? saved.display.map((entry) => ({ ...entry, at: 0 }))
+    ? saved.display.map((entry) => ({ ...entry, at: Number.isFinite(entry.at) ? entry.at : 0 }))
     : (saved.messages || []).map((entry) => ({ role: entry.role, content: entry.content, at: 0 }));
   // Still running (started in another browser or the terminal): show the
   // request it is working on, then attach to the live task.
@@ -5806,6 +5807,7 @@ $('pushForm').addEventListener('submit', async (event) => {
 async function startRuntime(found) {
   document.documentElement.classList.add('runtime');
   RT = { client: found.client, status: found.status || null, needsToken: Boolean(found.needsToken), staleToken: Boolean(found.staleToken), rateLimited: Number(found.rateLimited) || 0, entry: null, models: [], label: '' };
+  setWorkspaceRoot(RT.status && RT.status.workspacePath);
   if (RT.needsToken) {
     if (RT.rateLimited) setTimeout(() => location.reload(), (RT.rateLimited + 1) * 1000);
     updateProjectUI();

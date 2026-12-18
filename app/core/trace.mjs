@@ -8,7 +8,7 @@
 // turn's time axis (the waterfall), plus the model requests in between
 // when the runtime reported them. Pure (no DOM) and unit tested in Node.
 
-import { toolKind, stepLabel, stepOutcome, summarizeArgs, formatDuration } from './timeline.mjs';
+import { toolKind, stepLabel, stepOutcome, summarizeArgs, formatDuration, shortPath } from './timeline.mjs';
 
 const EDIT_TOOLS = new Set(['write_file', 'edit_file', 'multi_edit', 'notebook_edit', 'apply_patch', 'delete_file', 'move_file', 'rename_file']);
 
@@ -18,7 +18,20 @@ function finite(value) {
 }
 
 function stepPath(args = {}) {
-  return String(args.path || args.file_path || args.notebook_path || '').replaceAll(String.fromCharCode(92), '/');
+  return shortPath(String(args.path || args.file_path || args.notebook_path || '').replaceAll(String.fromCharCode(92), '/'));
+}
+
+// Lines an edit added and removed, from its result ({"added":3,"removed":1}).
+export function editLines(tool = {}) {
+  if (!tool || tool.ok === false || !EDIT_TOOLS.has(String(tool.name || '').toLowerCase())) return null;
+  let value = tool.result && typeof tool.result === 'object' ? tool.result : null;
+  if (!value && typeof tool.content === 'string' && tool.content.trim().startsWith('{')) {
+    try { value = JSON.parse(tool.content); } catch { value = null; }
+  }
+  if (!value || value.changed === false) return null;
+  const added = Number(value.added); const removed = Number(value.removed);
+  if (!Number.isFinite(added) && !Number.isFinite(removed)) return null;
+  return { added: Number.isFinite(added) ? added : 0, removed: Number.isFinite(removed) ? removed : 0 };
 }
 
 // How long the step sat waiting for the user's approval (part of its span).
@@ -125,6 +138,7 @@ function finishTurn(turn, { now, running }) {
       kind: toolKind(tool.name),
       label: stepLabel(tool),
       target: summarizeArgs(tool.name, tool.args || {}),
+      lines: editLines(tool),
       outcome,
       startedAt: span ? span[0] : null,
       endedAt: span ? span[1] : null,
@@ -179,6 +193,8 @@ function finishTurn(turn, { now, running }) {
     agentsRunning: agents.filter((agent) => agent.status === 'running').length,
     agentSteps: agents.reduce((sum, agent) => sum + agent.stepCount, 0),
     agentTokens: agents.reduce((sum, agent) => sum + agent.tokens, 0),
+    added: rows.reduce((sum, row) => sum + (row.lines ? row.lines.added : 0), 0),
+    removed: rows.reduce((sum, row) => sum + (row.lines ? row.lines.removed : 0), 0),
     modelMs: turn.model.reduce((sum, span) => sum + span.durationMs, 0),
     tokensIn: turn.model.reduce((sum, span) => sum + span.inputTokens, 0),
     tokensOut: turn.model.reduce((sum, span) => sum + span.outputTokens, 0)

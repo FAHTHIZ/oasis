@@ -160,3 +160,13 @@ test('agents from two task steps in one turn are numbered 1 and 2', async () => 
   const turn = buildTrace(display, { now: 10 }).turns[0];
   assert.deepEqual(turn.steps.flatMap((step) => step.agents.map((agent) => agent.index + ':' + agent.description)), ['1:First', '2:Second']);
 });
+
+test('editLines reads added and removed counts from edit results only', async () => {
+  const { editLines } = await import('../app/core/trace.mjs');
+  assert.deepEqual(editLines({ name: 'edit_file', ok: true, content: JSON.stringify({ changed: true, added: 4, removed: 1 }) }), { added: 4, removed: 1 });
+  assert.deepEqual(editLines({ name: 'write_file', result: { added: 3 } }), { added: 3, removed: 0 });
+  assert.equal(editLines({ name: 'edit_file', ok: false, content: '{"added":2}' }), null);
+  assert.equal(editLines({ name: 'read_file', content: '{"added":2}' }), null);
+  assert.equal(editLines({ name: 'edit_file', content: '{"changed":false,"added":0}' }), null);
+  assert.equal(editLines({ name: 'edit_file', content: 'not json' }), null);
+});
