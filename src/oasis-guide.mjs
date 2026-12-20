@@ -17,13 +17,13 @@ export const OASIS_GUIDE_DEFINITION = {
   type: 'function',
   function: {
     name: 'oasis_guide',
-    description: 'Look up OASIS itself: what you are, which model and tools you have right now (including tools that load on demand), skills, MCP servers, CLI commands, slash commands and the user guides. Use it whenever the user asks what you can do, how OASIS works, or how to configure or use a feature, instead of guessing.',
+    description: 'Look up OASIS itself: your current model, tools (also on-demand ones), skills, MCP servers, commands and user guides.',
     parameters: {
       type: 'object',
       properties: {
-        topic: { type: 'string', description: 'What to look up, e.g. "overview", "tools", "commands", "mcp servers", "routines", "fallback models", "gateways telegram". Default: overview.' },
-        doc: { type: 'string', description: 'Read one guide by name, e.g. CONFIGURATION or USER-GUIDE. Use the list from the overview.' },
-        section: { type: 'string', description: 'With doc: return only the section whose heading contains this text.' }
+        topic: { type: 'string', description: 'e.g. "overview" (default), "tools", "commands", "routines", "gateways telegram".' },
+        doc: { type: 'string', description: 'A guide name from the overview, e.g. CONFIGURATION.' },
+        section: { type: 'string', description: 'With doc: only the section whose heading contains this.' }
       },
       required: [],
       additionalProperties: false

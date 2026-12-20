@@ -464,8 +464,8 @@ async function lockIn(connection, ranked, { fetchImpl, onStatus, tries = 4, pref
   // o-series, R1-style) can spend it all on hidden thinking and come back
   // empty. An empty answer is a truncation, not a "no", so ask once more with
   // room to think before judging the model.
-  const probe = async (model) => {
-    const first = await testProvider({ ...connection, model, maxRetries: 0, maxTokens: 64 }, fetchImpl, { timeoutMs: probeTimeoutMs });
+  const probe = async (model, timeoutMs = probeTimeoutMs) => {
+    const first = await testProvider({ ...connection, model, maxRetries: 0, maxTokens: 64 }, fetchImpl, { timeoutMs });
     if (first.toolCalling || String(first.reply || '').trim()) return first;
     // A local thinking model (qwen3, R1-style) on a slow computer can't finish the
     // longer answer in time. "Busy" would be the wrong advice, so say why.
@@ -476,8 +476,12 @@ async function lockIn(connection, ranked, { fetchImpl, onStatus, tries = 4, pref
         throw Object.assign(new ProviderError(model + ' spends its answers on hidden thinking and could not finish one within ' + Math.round(probeTimeoutMs / 1000) + ' seconds on this computer. Use a model without hidden thinking, such as qwen2.5-coder.', { status: 0 }), { timedOut: true, thinking: true });
       }
     }
-    return testProvider({ ...connection, model, maxRetries: 0, maxTokens: 2048 }, fetchImpl, { timeoutMs: probeTimeoutMs });
+    return testProvider({ ...connection, model, maxRetries: 0, maxTokens: 2048 }, fetchImpl, { timeoutMs });
   };
+  // The retry after "busy right now" gets a shorter window on cloud models: a
+  // model that just answered 503 and then hangs is still busy, and waiting the
+  // full probe timeout on it cost 25 s of a real Gemini setup.
+  const busyRetryMs = connection.local ? probeTimeoutMs : Math.min(probeTimeoutMs, 10000);
   while (order.length && attempts < limit && hardFailures < Math.max(tries, preferred.length) && (attempts === 0 || Date.now() < deadline)) {
     const model = order.shift();
     if (tried.has(model)) continue;
@@ -492,7 +496,7 @@ async function lockIn(connection, ranked, { fetchImpl, onStatus, tries = 4, pref
         // One short retry for "busy right now" before moving on.
         if (classifyFailure(error) !== 'server' || error.timedOut || !retryDelayMs || Date.now() > deadline) throw error;
         await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-        result = await probe(model);
+        result = await probe(model, busyRetryMs);
       }
       // Models that answered but would not call the test tool can't run a
       // task, so once one that can is found they never become its fallbacks.

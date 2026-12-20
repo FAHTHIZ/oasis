@@ -679,7 +679,7 @@ function showConnectLog(id, lines) {
 let connecting = false;
 // Shown when Connect is pressed on text that is not a key, link or server
 // address; before this the button did nothing at all.
-const UNRECOGNIZED_PASTE = 'That does not look like an API key, a model link or a server address. Paste the whole key (for example sk-…, sk-or-…, AIza…, gsk_…), a link starting with https://, or a local address such as localhost:11434.';
+const UNRECOGNIZED_PASTE = 'That does not look like an API key, a model link or a server address. Paste the whole key (for example sk-…, sk-or-…, AQ.… or AIza…, gsk_…), a link starting with https://, or a local address such as localhost:11434.';
 async function connectFromText(text, { surface = 'welcome' } = {}) {
   if (connecting) return false;
   if (RT) return runtimeConnect(text, { surface });

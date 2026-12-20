@@ -60,7 +60,7 @@ export const NEW_PROJECT_RULE = '- This folder is empty, so you are starting a n
 // Asked what it can do or how OASIS works, a model answers from memory and
 // invents flags or denies tools it has. oasis_guide answers from the running
 // session and the shipped guides (src/oasis-guide.mjs).
-export const SELF_KNOWLEDGE_RULE = 'About yourself: when the user asks what you can do, which tools, model or skills you have, how OASIS works, or how to configure or use an OASIS feature, call oasis_guide when you have it (topic "overview" first if unsure) and answer from its result. Never guess about OASIS itself; if the guide has nothing, say so.';
+export const SELF_KNOWLEDGE_RULE = 'Questions about OASIS itself (your tools, model, skills, commands, settings): call oasis_guide if you have it and answer from its result; never guess, and say so if it has nothing.';
 
 // The core prompt: how to work, stay honest and stay safe. Manuals for tools
 // that are not loaded up front arrive with the tool (TOOL_GUIDANCE in
