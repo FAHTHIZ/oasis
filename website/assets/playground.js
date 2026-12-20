@@ -9,15 +9,15 @@
 // evidence ledger in the OASIS runtime.
 import { marked } from './vendor/marked.esm.js';
 import DOMPurify from './vendor/purify.es.mjs';
-import { PROVIDERS, detectProvider, describeModel, modelCards, pickDefaultModel, classifyError, formatContext } from './playground-models.js';
+import { PROVIDERS, detectProvider, describeModel, modelCards, pickDefaultModel, classifyError, parseErrorBody, formatContext, prettifyMath } from './playground-models.js';
 
-const SYSTEM_AGENT = `You are OASIS, an agent that plans, acts and verifies.
-Work in three visible stages:
-1. Plan: one or two short sentences on how you will answer.
-2. Act: call tools whenever they give a better answer than memory. Use calculate for every number you compute and date_diff for dates. Use search_wikipedia then read_wikipedia for facts, and cite the exact page URL that read_wikipedia returned.
-3. Verify: before answering, check the answer against the tool results. Say plainly what you could not verify.
-Keep the final answer short and use Markdown. Never invent a source you did not open.`;
-const SYSTEM_CHAT = 'You are OASIS, a helpful assistant. Answer clearly and concisely in Markdown. Say so when you are not sure.';
+const SYSTEM_AGENT = `You are OASIS, an agent that checks its work with tools before it answers.
+- Call tools whenever they give a better answer than memory: calculate for every number you compute, date_diff and get_time for dates, search_wikipedia then read_wikipedia for facts.
+- Before the final answer, compare it with the tool results. Say plainly what you could not check.
+- Cite the exact page URL that read_wikipedia returned. Never invent a source you did not open.
+- Answer directly and briefly in Markdown, like a helpful colleague. Do not label your steps ("Plan:", "Act:", "Verify:").
+- Write maths in plain text or Unicode (17 × 23 = 391), not LaTeX.`;
+const SYSTEM_CHAT = 'You are OASIS, a helpful assistant. Answer clearly and concisely in Markdown. Write maths in plain text or Unicode, not LaTeX. Say so when you are not sure.';
 
 const TOOLS = [
   { type: 'function', function: { name: 'calculate', description: 'Evaluate an arithmetic expression exactly. Supports + - * / % ^, parentheses, and sqrt, abs, round, floor, ceil, min, max, log, ln, sin, cos, tan, pi, e. Percent: write 18.5/100*x.', parameters: { type: 'object', properties: { expression: { type: 'string', description: 'For example (2749300 * 18.5) / 100' } }, required: ['expression'] } } },
@@ -134,6 +134,7 @@ const SETTINGS_KEY = 'oasis-playground-v2';
 const KEYS_KEY = 'oasis-playground-keys';
 const SESSIONS_KEY = 'oasis-playground-sessions';
 const NOTOOLS_KEY = 'oasis-playground-notools';
+const UNAVAILABLE_KEY = 'oasis-playground-unavailable';
 const RECENT_KEY = 'oasis-playground-recent';
 const store = {
   get(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } },
@@ -154,6 +155,7 @@ let modelFilter = 'all';
 const cardCache = {}; // preset -> cards
 const loading = {};
 let noTools = new Set();
+let unavailable = new Set();
 let retryTimer = null;
 
 const DEFAULTS = { preset: '', base: {}, model: {}, mode: 'agent', temp: '0.3', max: '4096', steps: '8', stream: true, autoretry: true, system: '', remember: true };
@@ -184,7 +186,7 @@ function saveSessions() {
 
 // ---------- Rendering helpers ----------
 marked.setOptions({ gfm: true, breaks: false });
-const renderMarkdown = (text) => DOMPurify.sanitize(marked.parse(text || ''), { ADD_ATTR: ['target'] });
+const renderMarkdown = (text) => DOMPurify.sanitize(marked.parse(prettifyMath(text || '')), { ADD_ATTR: ['target'] });
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 function icon(path) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '15'); s.setAttribute('height', '15'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('fill', 'currentColor'); p.setAttribute('d', path); s.append(p); return s; }
 const ICONS = {
@@ -199,17 +201,48 @@ async function copyToClipboard(text, button) {
   try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
   if (button) { button.classList.add('done'); setTimeout(() => button.classList.remove('done'), 1200); }
 }
+// Follow a streaming reply only while the reader is at the bottom; once they
+// scroll up to read, leave them there and offer a "Jump to latest" button.
+const distanceFromBottom = () => els.log.scrollHeight - els.log.scrollTop - els.log.clientHeight;
 function scrollDown(force = false) {
-  const nearBottom = els.log.scrollHeight - els.log.scrollTop - els.log.clientHeight < 160;
-  if (force || nearBottom) els.log.scrollTop = els.log.scrollHeight;
+  if (force || distanceFromBottom() < 120) els.log.scrollTop = els.log.scrollHeight;
+  updateJump();
+}
+function updateJump() {
+  if (els.jump) els.jump.hidden = distanceFromBottom() < 240;
+}
+let hljsLoad = null;
+function highlight(root) {
+  const blocks = [...root.querySelectorAll('pre code')].filter((c) => !c.dataset.hl);
+  if (!blocks.length) return;
+  hljsLoad ||= import('./vendor/highlight.min.js').then((m) => m.default || m).catch(() => null);
+  hljsLoad.then((hljs) => {
+    if (!hljs) return;
+    for (const code of blocks) {
+      if (!code.isConnected || code.dataset.hl) continue;
+      code.dataset.hl = '1';
+      const lang = /language-([\w+-]+)/.exec(code.className)?.[1];
+      try {
+        const out = lang && hljs.getLanguage(lang) ? hljs.highlight(code.textContent, { language: lang }) : hljs.highlightAuto(code.textContent);
+        code.innerHTML = out.value;
+        code.classList.add('hljs');
+        const tag = code.closest('.code')?.querySelector('.code-lang');
+        if (tag && !tag.textContent && out.language) tag.textContent = out.language;
+      } catch { /* leave it plain */ }
+    }
+  });
 }
 function addCodeCopy(root) {
+  queueMicrotask(() => highlight(root));
   for (const pre of root.querySelectorAll('pre')) {
     if (pre.parentElement.classList.contains('code')) continue;
     const wrap = el('div', 'code');
+    const head = el('div', 'code-head');
+    const lang = /language-([\w+-]+)/.exec(pre.querySelector('code')?.className || '')?.[1] || '';
+    const b = el('button', 'copy', 'Copy'); b.type = 'button';
+    head.append(el('span', 'code-lang', lang), b);
     pre.replaceWith(wrap);
-    wrap.append(pre);
-    const b = el('button', 'copy', 'Copy'); b.type = 'button'; wrap.append(b);
+    wrap.append(head, pre);
   }
 }
 function avatar(node, card) {
@@ -517,7 +550,8 @@ function addUser(m, index) {
   els.empty.hidden = true;
   const wrap = el('div', 'msg msg-user');
   if (m.files?.length) { const row = el('div', 'pg-file-chips'); for (const f of m.files) row.append(el('span', 'pg-file-chip', f.name)); wrap.append(row); }
-  wrap.append(el('div', 'bubble', m.display ?? m.content));
+  if (m.images?.length) { const row = el('div', 'pg-images'); for (const src of m.images) { const img = el('img'); img.src = src; img.alt = 'Attached image'; img.loading = 'lazy'; row.append(img); } wrap.append(row); }
+  if ((m.display ?? m.content) && typeof (m.display ?? m.content) === 'string') wrap.append(el('div', 'bubble', m.display ?? m.content));
   const actions = el('div', 'msg-actions');
   actions.append(iconButton('copy', 'Copy', (e) => copyToClipboard(m.display ?? m.content, e.currentTarget)), iconButton('edit', 'Edit and resend', () => editFrom(index)));
   wrap.append(actions);
@@ -583,7 +617,7 @@ function renderVerify(check) {
   if (!check.cited.length && !check.toolsUsed) return;
   const title = !check.cited.length
     ? `${check.toolsUsed} tool ${check.toolsUsed === 1 ? 'call' : 'calls'}; no links cited`
-    : unopened.length ? `${unopened.length} of ${check.cited.length} cited ${check.cited.length === 1 ? 'link was' : 'links were'} never opened` : `All ${check.cited.length} cited ${check.cited.length === 1 ? 'link was' : 'links were'} opened by a tool`;
+    : unopened.length ? `${unopened.length} of ${check.cited.length} cited ${check.cited.length === 1 ? 'link was' : 'links were'} never opened` : (check.cited.length === 1 ? 'The cited link was opened by a tool' : `All ${check.cited.length} cited links were opened by a tool`);
   const ev = addEvent('verify', title, 'verify' + (unopened.length ? ' warn' : ''));
   const ul = el('ul');
   for (const c of check.cited) { const li = el('li'); li.append(el('span', '', (c.opened ? 'Opened: ' : 'Not opened, treat as unverified: '))); const a = el('a', '', c.url); a.href = c.url; a.rel = 'noopener'; a.target = '_blank'; li.append(a); ul.append(li); }
@@ -626,8 +660,7 @@ async function send(body, onDelta, signal) {
   if (!res.ok) {
     let text = '';
     try { text = await res.text(); } catch { /* ignore */ }
-    let message = text, type = '';
-    try { const j = JSON.parse(text); const e = j.error && typeof j.error === 'object' ? j.error : j; message = e.message || j.message || (typeof j.error === 'string' ? j.error : text); type = e.type || e.code || ''; } catch { /* plain text */ }
+    const { message, type } = parseErrorBody(text);
     const info = classifyError(res.status, message, type);
     if (!info.retryAfter && res.headers.get('retry-after')) info.retryAfter = Math.ceil(Number(res.headers.get('retry-after'))) || 0;
     throw new EndpointError(String(message || res.statusText).slice(0, 500), res.status, info);
@@ -673,6 +706,7 @@ async function send(body, onDelta, signal) {
         if (tc.id) slot.id = tc.id;
         if (tc.function?.name) slot.function.name += tc.function.name;
         if (tc.function?.arguments) slot.function.arguments += tc.function.arguments;
+        if (tc.extra_content) slot.extra_content = tc.extra_content;
       }
       onDelta(result);
     }
@@ -692,15 +726,19 @@ function systemPrompt(useTools) {
 async function run(text) {
   if (!connected()) { addError('Connect a model first', 'Paste an API key above, or use the free Pollinations model.', [['Open settings', openSettings]]); return; }
   if (!currentModel()) { openModels(); return; }
-  const files = attachments.map((f) => ({ name: f.name, size: f.size }));
-  const content = text + attachments.map((f) => `\n\n<file name="${f.name}">\n${f.text}\n</file>`).join('');
-  const session = ensureSession(text || files.map((f) => f.name).join(', '));
-  const msg = { role: 'user', content, display: text, ...(files.length ? { files } : {}) };
+  const docs = attachments.filter((f) => !f.image), pics = attachments.filter((f) => f.image);
+  const files = docs.map((f) => ({ name: f.name, size: f.size }));
+  const textPart = text + docs.map((f) => `\n\n<file name="${f.name}">\n${f.text}\n</file>`).join('');
+  const content = pics.length ? [{ type: 'text', text: textPart || 'Describe this image.' }, ...pics.map((f) => ({ type: 'image_url', image_url: { url: f.image } }))] : textPart;
+  if (pics.length && !cardFor(currentModel()).tags.includes('vision')) toast(cardFor(currentModel()).name + ' may not read images. If it fails, pick a model marked Vision.');
+  const session = ensureSession(text || attachments.map((f) => f.name).join(', '));
+  const msg = { role: 'user', content, display: text, ...(files.length ? { files } : {}), ...(pics.length ? { images: pics.map((f) => f.image) } : {}) };
   session.messages.push(msg);
   attachments = [];
   renderAttachments();
   touch();
   addUser(msg, session.messages.length - 1);
+  recoveries = 0;
   await loop();
 }
 
@@ -756,7 +794,8 @@ async function loop({ forceChat = false } = {}) {
       if (result.usage) { totalIn += result.usage.prompt_tokens || 0; totalOut += result.usage.completion_tokens || 0; }
       const calls = result.toolCalls.filter((c) => c.function?.name);
       const assistantMsg = { role: 'assistant', content: result.content || '' };
-      if (calls.length) assistantMsg.tool_calls = calls.map((c, n) => ({ id: c.id || `call_${step}_${n}`, type: 'function', function: { name: c.function.name, arguments: c.function.arguments || '{}' } }));
+      // Gemini 3 rejects the next request unless each tool call keeps its thought signature (extra_content).
+      if (calls.length) assistantMsg.tool_calls = calls.map((c, n) => ({ id: c.id || `call_${step}_${n}`, type: 'function', function: { name: c.function.name, arguments: c.function.arguments || '{}' }, ...(c.extra_content ? { extra_content: c.extra_content } : {}) }));
       if (result.reasoning) assistantMsg.meta = { reasoning: result.reasoning.slice(0, 6000) };
       session.messages.push(assistantMsg);
       if (calls.length) {
@@ -795,6 +834,7 @@ async function loop({ forceChat = false } = {}) {
         finishAssistant(view, assistantMsg, true);
         if (useTools) { assistantMsg.meta.verify = verifyAnswer(result.content, toolLog); renderVerify(assistantMsg.meta.verify); }
         for (const old of els.log.querySelectorAll('.msg-assistant .pg-mini[title="Regenerate"]')) if (!view.wrap.contains(old)) old.remove();
+        recoveries = 0;
       }
       touch();
       updateStatus();
@@ -813,8 +853,57 @@ async function loop({ forceChat = false } = {}) {
   }
 }
 
+// Automatic recovery: a retired model or a busy server should not stop the
+// conversation. Each user turn gets a few silent attempts before the error
+// card appears; the visitor sees a short note of what OASIS switched to.
+let recoveries = 0;
+function nextModel(exclude) {
+  const cards = (cardCache[presetId()] || []).filter((c) => !exclude.has(c.id) && !unavailable.has(presetId() + '|' + c.id));
+  return cards.length ? pickDefaultModel(cards, presetId(), '') : '';
+}
+function switchModel(id, note) {
+  settings.model[presetId()] = id;
+  saveSettings();
+  updateHeader();
+  toast(note);
+}
+let toastTimer = null;
+function toast(text) {
+  let node = document.getElementById('pg-toast');
+  if (!node) { node = el('div', 'pg-toast'); node.id = 'pg-toast'; node.setAttribute('role', 'status'); document.body.append(node); }
+  node.textContent = text;
+  node.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 6000);
+}
+function recover(error) {
+  if (recoveries >= 3) return false;
+  const model = currentModel();
+  if (error.kind === 'model') {
+    unavailable.add(presetId() + '|' + model); store.set(UNAVAILABLE_KEY, [...unavailable]);
+    const listed = new Set((cardCache[presetId()] || []).map((c) => c.id));
+    const to = error.suggest && listed.has(error.suggest) && error.suggest !== model ? error.suggest : nextModel(new Set([model]));
+    if (!to) return false;
+    recoveries++;
+    switchModel(to, `${cardFor(model).name} is not available on this key, so OASIS switched to ${cardFor(to).name}.`);
+    setTimeout(regenerate, 0);
+    return true;
+  }
+  if (error.kind === 'busy' && settings.autoretry) {
+    recoveries++;
+    if (recoveries === 1) { countdown(4, error.message, 'busy'); return true; }
+    const to = nextModel(new Set([model]));
+    if (!to) return false;
+    switchModel(to, `${cardFor(model).name} is busy right now, so OASIS switched to ${cardFor(to).name}.`);
+    setTimeout(regenerate, 0);
+    return true;
+  }
+  return false;
+}
+
 function handleError(error, { useTools, toolKey }) {
   updateStatus('Request failed', 'error');
+  if (recover(error)) return;
   const p = preset();
   const retry = ['Try again', regenerate];
   const other = ['Choose another model', openModels];
@@ -844,6 +933,9 @@ function handleError(error, { useTools, toolKey }) {
     case 'model':
       addError('That model is not available', error.message, [other, retry]);
       return;
+    case 'busy':
+      addError('The provider is busy', error.message + ' This is usually temporary.', [retry, other, ...toFree]);
+      return;
     case 'network':
       addError('Could not reach the provider', error.message + ' OASIS itself has no such limit: run it from your terminal with the command under Code.', [retry, ...toFree]);
       return;
@@ -856,16 +948,17 @@ async function regenerateChat() {
   current.messages = current.messages.slice(0, lastUser + 1);
   await loop({ forceChat: true });
 }
-function countdown(seconds, message) {
-  const card = addError('Rate limited, retrying in ' + seconds + 's', message, [['Retry now', () => { clearInterval(retryTimer); regenerate(); }], ['Cancel', () => { clearInterval(retryTimer); updateStatus(); }]]);
+function countdown(seconds, message, why = 'rate') {
+  const label = why === 'busy' ? 'Provider busy, retrying in ' : 'Rate limited, retrying in ';
+  const card = addError(label + seconds + 's', message, [['Retry now', () => { clearInterval(retryTimer); regenerate(); }], ['Cancel', () => { clearInterval(retryTimer); updateStatus(); }]]);
   const title = card.querySelector('strong');
   let left = seconds;
   clearInterval(retryTimer);
   retryTimer = setInterval(() => {
     left -= 1;
     if (!card.isConnected) { clearInterval(retryTimer); return; }
-    title.textContent = 'Rate limited, retrying in ' + left + 's';
-    updateStatus('Waiting ' + left + 's for the rate limit…', 'busy');
+    title.textContent = label + left + 's';
+    updateStatus('Retrying in ' + left + 's…', 'busy');
     if (left <= 0) { clearInterval(retryTimer); card.remove(); regenerate(); }
   }, 1000);
 }
@@ -878,8 +971,25 @@ function setBusy(busy) {
 
 // ---------- Attachments ----------
 const MAX_FILE = 200 * 1024;
+const MAX_IMAGE = 20 * 1024 * 1024;
+// Images are scaled down to 1568 px on the long side and stored as JPEG data
+// URLs, so a chat with a few pictures still fits in localStorage.
+async function readImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1568 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
 async function addFiles(fileList) {
   for (const file of fileList) {
+    if (/^image\//.test(file.type)) {
+      if (file.size > MAX_IMAGE) { addError(file.name + ' is too large', 'Attach images up to 20 MB.'); continue; }
+      try { const url = await readImage(file); attachments.push({ name: file.name || 'image.png', size: Math.round(url.length * 0.75), image: url }); }
+      catch { addError('Could not read ' + (file.name || 'that image'), 'Try a PNG, JPEG, WebP or GIF file.'); }
+      continue;
+    }
     if (file.size > MAX_FILE) { addError(file.name + ' is too large', 'Attach text files up to 200 KB. For larger projects, install OASIS and run it in the folder.'); continue; }
     const text = await file.text();
     if (/\u0000/.test(text.slice(0, 2000))) { addError(file.name + ' is not a text file', 'The playground reads text and code files only.'); continue; }
@@ -891,7 +1001,8 @@ function renderAttachments() {
   els.attachments.textContent = '';
   els.attachments.hidden = !attachments.length;
   attachments.forEach((f, i) => {
-    const chip = el('span', 'pg-file-chip');
+    const chip = el('span', 'pg-file-chip' + (f.image ? ' has-thumb' : ''));
+    if (f.image) { const img = el('img'); img.src = f.image; img.alt = ''; chip.append(img); }
     chip.append(el('span', '', f.name + ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB'));
     const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + f.name);
     x.addEventListener('click', () => { attachments.splice(i, 1); renderAttachments(); });
@@ -975,7 +1086,7 @@ function init() {
     modelBtn: $('pg-model-btn'), modelAvatar: $('pg-model-avatar'), modelName: $('pg-model-name'), modelSub: $('pg-model-sub'),
     codeBtn: $('pg-code-btn'), code: $('pg-code'), codeText: $('pg-code-text'), exportBtn: $('pg-export'), settingsBtn: $('pg-settings-btn'),
     log: $('pg-log'), empty: $('pg-empty'), emptyTitle: $('pg-empty-title'), onboard: $('pg-onboard'), onboardForm: $('pg-onboard-form'), onboardKey: $('pg-onboard-key'), onboardDetect: $('pg-onboard-detect'), useFree: $('pg-use-free'), starters: $('pg-starters'),
-    form: $('pg-form'), input: $('pg-input'), send: $('pg-send'), status: $('pg-status'), statusText: $('pg-status-text'), file: $('pg-file'), attachments: $('pg-attachments'),
+    form: $('pg-form'), input: $('pg-input'), send: $('pg-send'), status: $('pg-status'), statusText: $('pg-status-text'), file: $('pg-file'), attachments: $('pg-attachments'), mic: $('pg-mic'), jump: $('pg-jump'),
     modelsDlg: $('pg-models-dlg'), modelsSearch: $('pg-models-search'), modelsCount: $('pg-models-count'), modelGrid: $('pg-model-grid'), filters: $('pg-models-filters'), customForm: $('pg-custom-model-form'), customModel: $('pg-custom-model'), modelsRefresh: $('pg-models-refresh'),
     settingsDlg: $('pg-settings-dlg'), preset: $('pg-preset'), key: $('pg-key'), detect: $('pg-detect'), base: $('pg-base'), baseField: $('pg-base-field'), remember: $('pg-remember'), savedKeys: $('pg-saved-keys'),
     system: $('pg-system'), temp: $('pg-temp'), tempOut: $('pg-temp-out'), max: $('pg-max'), steps: $('pg-steps'), stream: $('pg-stream'), autoretry: $('pg-autoretry'),
@@ -990,6 +1101,7 @@ function init() {
   if (!settings.preset) { const saved = store.get(KEYS_KEY, {}); settings.preset = Object.keys(saved).find((id) => PROVIDERS[id] && saved[id]) || ''; }
   sessions = store.get(SESSIONS_KEY, []).filter((s) => s && s.id && Array.isArray(s.messages));
   noTools = new Set(store.get(NOTOOLS_KEY, []));
+  unavailable = new Set(store.get(UNAVAILABLE_KEY, []));
 
   for (const [id, p] of Object.entries(PROVIDERS)) { const o = el('option', '', p.label); o.value = id; els.preset.append(o); }
   els.remember.checked = settings.remember !== false;
@@ -1051,6 +1163,24 @@ function init() {
     autosize();
     run(text);
   });
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (Speech && els.mic) {
+    els.mic.hidden = false;
+    let rec = null;
+    els.mic.addEventListener('click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new Speech();
+      rec.lang = navigator.language || 'en-US'; rec.interimResults = true; rec.continuous = false;
+      const before = els.input.value ? els.input.value.replace(/\s*$/, ' ') : '';
+      rec.onresult = (e) => { els.input.value = before + [...e.results].map((r) => r[0].transcript).join(''); autosize(); };
+      rec.onerror = (e) => { if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Voice input stopped: ' + (e.error === 'not-allowed' ? 'the microphone is blocked for this site.' : e.error)); };
+      rec.onend = () => { rec = null; els.mic.classList.remove('live'); els.mic.setAttribute('aria-pressed', 'false'); els.input.focus(); };
+      els.mic.classList.add('live'); els.mic.setAttribute('aria-pressed', 'true');
+      rec.start();
+    });
+  }
+  els.log.addEventListener('scroll', updateJump, { passive: true });
+  els.jump?.addEventListener('click', () => { els.log.scrollTo({ top: els.log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   els.file.addEventListener('change', () => { addFiles([...els.file.files]); els.file.value = ''; });
   const main = document.querySelector('.pg-main');
   main.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); main.classList.add('drop'); } });

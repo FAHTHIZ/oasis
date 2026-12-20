@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectProvider, describeModel, modelCards, pickDefaultModel, classifyError, PROVIDERS } from '../website/assets/playground-models.js';
+import { detectProvider, describeModel, modelCards, pickDefaultModel, classifyError, parseErrorBody, prettifyMath, PROVIDERS } from '../website/assets/playground-models.js';
 
 test('the playground detects the provider from the key prefix', () => {
   assert.equal(detectProvider('sk-apx0123456789'), 'apinex');
@@ -53,5 +53,28 @@ test('endpoint errors are classified for the right recovery', () => {
   assert.equal(classifyError(401, 'bad key').kind, 'auth');
   assert.equal(classifyError(400, 'This model does not support tools').kind, 'tools');
   assert.equal(classifyError(404, 'model not found').kind, 'model');
-  assert.equal(classifyError(500, 'boom').kind, 'http');
+  assert.equal(classifyError(500, 'boom').kind, 'busy');
+  assert.equal(classifyError(418, 'teapot').kind, 'http');
+});
+
+test('Gemini: AQ. keys, wrapped errors, retired models and busy servers', () => {
+  assert.equal(detectProvider('AQ.Ab1ExampleExampleExampleExample'), 'gemini');
+  const body = '[{"error":{"code":404,"message":"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features.","status":"NOT_FOUND"}}]';
+  const { message, type } = parseErrorBody(body);
+  assert.equal(type, 'NOT_FOUND');
+  assert.deepEqual(classifyError(404, message, type), { kind: 'model', suggest: 'gemini-3.5-flash-lite' });
+  assert.equal(classifyError(503, 'This model is currently experiencing high demand.', 'UNAVAILABLE').kind, 'busy');
+  assert.equal(parseErrorBody('plain text').message, 'plain text');
+  const cards = modelCards({ data: ['models/gemini-2.5-flash', 'models/gemini-3.5-flash-lite', 'models/gemini-2.5-flash-preview-tts', 'models/gemini-embedding-2', 'models/gemini-3.8-live', 'models/lyria-4', 'models/gemma-4-31b-it'].map((id) => ({ id })) }, 'gemini');
+  assert.deepEqual(cards.map((c) => c.id), ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemma-4-31b-it']);
+  assert.equal(pickDefaultModel(cards, 'gemini'), 'gemini-3.5-flash-lite');
+});
+
+test('LaTeX in replies becomes readable text, prices and code stay as they are', () => {
+  assert.equal(prettifyMath('runs in $O(\\sqrt{n})$ time for $n$ items'), 'runs in O(√n) time for n items');
+  assert.equal(prettifyMath('$17 \\times 23 = 391$'), '17 × 23 = 391');
+  assert.equal(prettifyMath('Costs $5 and $10 today'), 'Costs $5 and $10 today');
+  assert.equal(prettifyMath('$$\\frac{a+b}{2} \\le x^{2}$$').trim(), '(a+b)/2 ≤ x²');
+  assert.equal(prettifyMath('Use `$x^2$` here'), 'Use `$x^2$` here');
+  assert.equal(prettifyMath('```\n$\\alpha$\n```'), '```\n$\\alpha$\n```');
 });

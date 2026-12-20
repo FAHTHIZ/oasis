@@ -32,7 +32,7 @@
   document.addEventListener('click', (event) => {
     const button = event.target.closest('.copy');
     if (!button) return;
-    const source = button.dataset.copy ? document.querySelector(button.dataset.copy) : button.parentElement.querySelector('code, pre');
+    const source = button.dataset.copy ? document.querySelector(button.dataset.copy) : (button.closest('.code') || button.parentElement).querySelector('pre code, code, pre');
     if (source) copyText(button.dataset.text || source.textContent, button);
   });
 
