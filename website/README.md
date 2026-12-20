@@ -15,10 +15,14 @@ python3 -m http.server -d website/dist    # preview at http://localhost:8000
   from the repository at build time.
 - `assets/site.css`, `assets/site.js` shared styles and behaviour (theme, menu,
   copy buttons, docs filter and contents).
-- `assets/playground.js` the in-browser agent loop. It starts on the free Kilo
-  Gateway models with no key; visitors can switch to APInex, OpenRouter, OpenAI,
-  Groq or any OpenAI-compatible URL with their own key. Requests go straight from
-  the browser to that endpoint.
+- `assets/playground.js` the in-browser chat app and agent loop. Visitors paste
+  a key; `assets/playground-models.js` detects the provider from its prefix
+  (APInex, OpenRouter, OpenAI, Groq, Gemini, xAI, Cerebras), loads its model list
+  and turns each model into a card (family, maker, free, fast, strongest,
+  reasoning, vision). Chats are saved in localStorage with search, rename,
+  delete, export and import. With no key, the free Pollinations model works.
+  Requests go straight from the browser to the provider; no key ships with the site.
+- `assets/playground.css` the playground's layout, model cards and dialogs.
 
 `.github/workflows/pages.yml` rebuilds and deploys the site on pushes to `main`
 that touch the site, the docs or the changelog. `test/website-build.test.mjs`

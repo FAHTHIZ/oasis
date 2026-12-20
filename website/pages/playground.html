@@ -1,75 +1,60 @@
 <!--
 title: Playground
-description: Talk to a free model with no key, or bring your own key for APInex, OpenRouter, OpenAI or any OpenAI-compatible endpoint. Watch an agent plan, call tools and verify its answer in the browser.
+description: Chat with OASIS in your browser. Paste a key from APInex, OpenRouter, OpenAI, Groq, Gemini and more; the provider and its models are detected for you. Saved chats, model cards, tools and verified citations.
 nav: playground.html
 wide: true
 scripts: assets/playground.js
 -->
+<link rel="stylesheet" href="assets/playground.css">
 <div class="pg" data-playground>
-  <aside class="pg-side" aria-label="Playground settings">
-    <div class="pg-side-head">
-      <h1>Playground</h1>
-      <button class="pg-settings-toggle btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="pg-settings">Settings</button>
+  <aside class="pg-nav" id="pg-nav" aria-label="Chats">
+    <div class="pg-nav-head">
+      <button class="btn btn-primary pg-new" type="button" id="pg-new" title="New chat (Ctrl+Shift+O)">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>New chat
+      </button>
+      <button class="pg-icon-btn pg-nav-close" type="button" id="pg-nav-close" aria-label="Close chat list">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>
+      </button>
     </div>
-    <p class="pg-intro">Starts on a free model with no key. Requests go straight from your browser to the endpoint you pick; nothing passes through this site.</p>
-    <form id="pg-settings" class="pg-settings" autocomplete="off" onsubmit="return false">
-      <label class="field"><span>Endpoint</span>
-        <select id="pg-preset">
-          <option value="kilo">Free: Kilo Gateway (no key)</option>
-          <option value="pollinations">Free: Pollinations (no key, slow)</option>
-          <option value="apinex">APInex (your key)</option>
-          <option value="openrouter">OpenRouter (your key)</option>
-          <option value="openai">OpenAI (your key)</option>
-          <option value="groq">Groq (your key)</option>
-          <option value="custom">Custom OpenAI-compatible URL</option>
-        </select>
-      </label>
-      <label class="field" id="pg-base-field"><span>Base URL</span><input id="pg-base" type="url" spellcheck="false" placeholder="https://…/v1"></label>
-      <label class="field" id="pg-key-field"><span>API key <em id="pg-key-hint">not needed</em></span>
-        <input id="pg-key" type="password" spellcheck="false" placeholder="Not needed for free endpoints">
-      </label>
-      <label class="check" id="pg-remember-field"><input id="pg-remember" type="checkbox"> <span>Remember the key on this device</span></label>
-      <label class="field"><span>Model <button class="link-btn" type="button" id="pg-refresh">Refresh list</button></span>
-        <input id="pg-model" list="pg-models" spellcheck="false" placeholder="model id">
-        <datalist id="pg-models"></datalist>
-      </label>
-      <div class="field"><span>Mode</span>
-        <div class="segmented" role="radiogroup" aria-label="Mode">
-          <label><input type="radio" name="pg-mode" value="agent" checked><span>Agent with tools</span></label>
-          <label><input type="radio" name="pg-mode" value="chat"><span>Plain chat</span></label>
-        </div>
-      </div>
-      <details class="pg-advanced">
-        <summary>Advanced</summary>
-        <label class="field"><span>System prompt</span><textarea id="pg-system" rows="6" spellcheck="false"></textarea></label>
-        <label class="field"><span>Temperature <output id="pg-temp-out">0.3</output></span><input id="pg-temp" type="range" min="0" max="1.5" step="0.1" value="0.3"></label>
-        <label class="field"><span>Max output tokens</span><input id="pg-max" type="number" min="64" max="32000" step="64" value="2048"></label>
-        <label class="field"><span>Max agent steps</span><input id="pg-steps" type="number" min="1" max="16" value="8"></label>
-        <label class="check"><input id="pg-stream" type="checkbox" checked> <span>Stream replies</span></label>
-      </details>
-      <div class="pg-tools" id="pg-tools-box">
-        <h2>Tools the agent can use</h2>
-        <ul>
-          <li><code>calculate</code> exact arithmetic, no guessing</li>
-          <li><code>search_wikipedia</code> find articles</li>
-          <li><code>read_wikipedia</code> open an article's summary</li>
-          <li><code>get_time</code> the current time in any zone</li>
-          <li><code>text_stats</code> count words and characters</li>
-        </ul>
-        <p>Tools run in your browser. After the answer, a verify step checks each cited link against the pages the agent actually opened, like the OASIS evidence ledger.</p>
-      </div>
-    </form>
+    <label class="sr-only" for="pg-search">Search chats</label>
+    <input class="pg-search" id="pg-search" type="search" placeholder="Search chats" spellcheck="false">
+    <nav class="pg-sessions" id="pg-sessions" aria-label="Saved chats"></nav>
+    <div class="pg-nav-foot">
+      <button class="pg-conn" type="button" id="pg-conn" aria-haspopup="dialog">
+        <span class="dot" id="pg-conn-dot"></span>
+        <span class="pg-conn-text"><strong id="pg-conn-name">Not connected</strong><small id="pg-conn-sub">Add a key to start</small></span>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.1 12.9a7.3 7.3 0 0 0 0-1.8l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.6-.9L14.8 3h-4l-.4 2.6c-.6.2-1.1.5-1.6.9l-2.4-1-2 3.4 2 1.6a7.3 7.3 0 0 0 0 1.8l-2 1.6 2 3.4 2.4-1c.5.4 1 .7 1.6.9l.4 2.6h4l.4-2.6c.6-.2 1.1-.5 1.6-.9l2.4 1 2-3.4zM12.8 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+      </button>
+    </div>
   </aside>
+  <div class="pg-scrim" id="pg-scrim" hidden></div>
 
   <section class="pg-main" aria-label="Conversation">
-    <div class="pg-bar">
-      <div class="pg-status" id="pg-status" role="status"><span class="dot"></span><span id="pg-status-text">Ready: free model, no key</span></div>
-      <div class="pg-bar-actions">
-        <button class="btn btn-ghost btn-sm" type="button" id="pg-code-btn" aria-expanded="false" aria-controls="pg-code">Code</button>
-        <button class="btn btn-ghost btn-sm" type="button" id="pg-export">Export</button>
-        <button class="btn btn-ghost btn-sm" type="button" id="pg-clear">Clear</button>
+    <header class="pg-bar">
+      <button class="pg-icon-btn pg-nav-open" type="button" id="pg-nav-open" aria-label="Show chats" aria-controls="pg-nav">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+      </button>
+      <button class="pg-model-chip" type="button" id="pg-model-btn" aria-haspopup="dialog" title="Choose a model (Ctrl+K)">
+        <span class="pg-avatar" id="pg-model-avatar">?</span>
+        <span class="pg-model-chip-text"><strong id="pg-model-name">Choose a model</strong><small id="pg-model-sub">Connect a provider first</small></span>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="m7 10 5 5 5-5z"/></svg>
+      </button>
+      <div class="segmented pg-mode" role="radiogroup" aria-label="Mode">
+        <label title="The model can call tools: calculator, dates, Wikipedia"><input type="radio" name="pg-mode" value="agent" checked><span>Agent</span></label>
+        <label title="Plain conversation, no tools"><input type="radio" name="pg-mode" value="chat"><span>Chat</span></label>
       </div>
-    </div>
+      <div class="pg-bar-actions">
+        <button class="pg-icon-btn" type="button" id="pg-code-btn" aria-expanded="false" aria-controls="pg-code" title="Run this in your terminal or code">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="m8.6 16.6-4.6-4.6 4.6-4.6L7.2 6 1.2 12l6 6zm6.8 0 4.6-4.6-4.6-4.6L16.8 6l6 6-6 6z"/></svg>
+        </button>
+        <button class="pg-icon-btn" type="button" id="pg-export" title="Download this chat as Markdown">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>
+        </button>
+        <button class="pg-icon-btn" type="button" id="pg-settings-btn" aria-haspopup="dialog" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17v2h6v-2zm0-12v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"/></svg>
+        </button>
+      </div>
+    </header>
     <div class="pg-code" id="pg-code" hidden>
       <div class="pg-code-tabs" role="tablist">
         <button role="tab" type="button" aria-selected="true" data-code-tab="oasis">OASIS</button>
@@ -78,24 +63,120 @@ scripts: assets/playground.js
       </div>
       <div class="code"><pre><code id="pg-code-text"></code></pre><button class="copy" type="button" data-copy="#pg-code-text">Copy</button></div>
     </div>
+
     <div class="pg-log" id="pg-log" aria-live="polite">
       <div class="pg-empty" id="pg-empty">
         <img class="fen" src="assets/fen.svg" width="56" height="56" alt="">
-        <h2>Ask anything</h2>
-        <p>Try an agent task. Watch it plan, call tools and check its own citations.</p>
-        <div class="pg-starters">
-          <button type="button" data-starter>Using Wikipedia, who designed the Eiffel Tower and how tall is it? Cite the page you read.</button>
-          <button type="button" data-starter>What is 18.5% of 2,749,300, and how many days are there between 2024-02-03 and 2026-12-18?</button>
-          <button type="button" data-starter>Plan a weekend project: a CLI that renames photos by the date they were taken. Give the steps and the risks.</button>
-          <button type="button" data-starter>Explain what a model-agnostic agent runtime is, in five short bullet points.</button>
+        <h2 id="pg-empty-title">What should OASIS work on?</h2>
+        <div class="pg-onboard" id="pg-onboard">
+          <p>Paste an API key and OASIS finds the provider and its models for you. Keys stay in this browser and go only to that provider.</p>
+          <form class="pg-key-row" id="pg-onboard-form" autocomplete="off">
+            <label class="sr-only" for="pg-onboard-key">API key</label>
+            <input id="pg-onboard-key" type="password" spellcheck="false" placeholder="sk-apx…, sk-or-…, gsk_…, AIza…, sk-…">
+            <button class="btn btn-primary" type="submit">Connect</button>
+          </form>
+          <p class="pg-detect" id="pg-onboard-detect" aria-live="polite"></p>
+          <p class="pg-onboard-alt">No key? <button class="link-btn" type="button" id="pg-use-free">Try the free Pollinations model</button> (slow, about one reply every 45 seconds) or <a href="https://apinex.bond" rel="noopener">get an APInex key</a>.</p>
+        </div>
+        <div class="pg-starters" id="pg-starters">
+          <button type="button" data-starter data-mode="agent">Using Wikipedia, who designed the Eiffel Tower and how tall is it? Cite the page you read.</button>
+          <button type="button" data-starter data-mode="agent">What is 18.5% of 2,749,300, and how many days are there between 2024-02-03 and 2026-12-18?</button>
+          <button type="button" data-starter data-mode="chat">Plan a weekend project: a CLI that renames photos by the date they were taken. Give the steps and the risks.</button>
+          <button type="button" data-starter data-mode="chat">Explain what a model-agnostic agent runtime is, in five short bullet points.</button>
         </div>
       </div>
     </div>
+
     <form class="pg-composer" id="pg-form">
-      <label class="sr-only" for="pg-input">Message</label>
-      <textarea id="pg-input" rows="1" placeholder="Ask OASIS to research, calculate, plan or explain…" required></textarea>
-      <button class="btn btn-primary pg-send" id="pg-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 4l7 7-1.4 1.4L13 7.8V20h-2V7.8l-4.6 4.6L5 11z"/></svg></button>
+      <div class="pg-attachments" id="pg-attachments" hidden></div>
+      <div class="pg-composer-box">
+        <label class="pg-icon-btn pg-attach" title="Attach text or code files">
+          <input type="file" id="pg-file" multiple hidden accept=".txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.yaml,.yml,.toml,.xml,.html,.css,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.rb,.go,.rs,.java,.kt,.c,.h,.cpp,.hpp,.cs,.php,.sh,.sql,.log,.ini,.env.example,text/*">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"/></svg>
+          <span class="sr-only">Attach files</span>
+        </label>
+        <label class="sr-only" for="pg-input">Message</label>
+        <textarea id="pg-input" rows="1" placeholder="Message OASIS…"></textarea>
+        <button class="btn btn-primary pg-send" id="pg-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 4l7 7-1.4 1.4L13 7.8V20h-2V7.8l-4.6 4.6L5 11z"/></svg></button>
+      </div>
+      <div class="pg-composer-meta"><span id="pg-status" data-state="idle"><span class="dot"></span><span id="pg-status-text">Ready</span></span><span class="pg-hint">Enter to send · Shift+Enter for a new line · Ctrl+K models</span></div>
     </form>
-    <p class="pg-foot">Free models rotate and may log prompts upstream; do not paste private data. For real work on your files, <a href="install.html">install OASIS</a>.</p>
   </section>
 </div>
+
+<dialog class="pg-dialog pg-models-dialog" id="pg-models-dlg" aria-labelledby="pg-models-title">
+  <div class="pg-dialog-head">
+    <h2 id="pg-models-title">Models</h2>
+    <span class="pg-dialog-sub" id="pg-models-count"></span>
+    <button class="pg-icon-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="pg-models-tools">
+    <input class="pg-search" id="pg-models-search" type="search" placeholder="Search models, makers or tags" spellcheck="false" aria-label="Search models">
+    <div class="pg-filters" id="pg-models-filters" role="group" aria-label="Filter models">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="recent" aria-pressed="false">Recent</button>
+      <button type="button" data-filter="free" aria-pressed="false">Free</button>
+      <button type="button" data-filter="fast" aria-pressed="false">Fast</button>
+      <button type="button" data-filter="strong" aria-pressed="false">Strongest</button>
+      <button type="button" data-filter="reasoning" aria-pressed="false">Reasoning</button>
+      <button type="button" data-filter="vision" aria-pressed="false">Vision</button>
+    </div>
+  </div>
+  <div class="pg-model-grid" id="pg-model-grid" role="listbox" aria-label="Available models"></div>
+  <form class="pg-models-foot" id="pg-custom-model-form">
+    <label class="sr-only" for="pg-custom-model">Model id</label>
+    <input id="pg-custom-model" spellcheck="false" placeholder="Or type any model id">
+    <button class="btn btn-ghost btn-sm" type="submit">Use</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="pg-models-refresh">Refresh list</button>
+  </form>
+</dialog>
+
+<dialog class="pg-dialog pg-settings-dialog" id="pg-settings-dlg" aria-labelledby="pg-settings-title">
+  <div class="pg-dialog-head">
+    <h2 id="pg-settings-title">Settings</h2>
+    <button class="pg-icon-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <form class="pg-settings" id="pg-settings" autocomplete="off" onsubmit="return false">
+    <h3>Connection</h3>
+    <label class="field"><span>API key <em id="pg-key-hint">provider is detected from the key</em></span>
+      <input id="pg-key" type="password" spellcheck="false" placeholder="Paste a key">
+    </label>
+    <p class="pg-detect" id="pg-detect" aria-live="polite"></p>
+    <label class="field"><span>Provider</span>
+      <select id="pg-preset"></select>
+    </label>
+    <label class="field" id="pg-base-field"><span>Base URL <em>change only for a proxy or a custom endpoint</em></span><input id="pg-base" type="url" spellcheck="false" placeholder="https://…/v1"></label>
+    <label class="check"><input id="pg-remember" type="checkbox" checked> <span>Remember keys on this device</span></label>
+    <div class="pg-saved-keys" id="pg-saved-keys"></div>
+
+    <h3>Behaviour</h3>
+    <label class="field"><span>Custom instructions <em>added to every chat</em></span><textarea id="pg-system" rows="4" spellcheck="false" placeholder="For example: answer in Bangla; keep replies short."></textarea></label>
+    <label class="field"><span>Temperature <output id="pg-temp-out">0.3</output></span><input id="pg-temp" type="range" min="0" max="1.5" step="0.1" value="0.3"></label>
+    <div class="pg-two">
+      <label class="field"><span>Max output tokens</span><input id="pg-max" type="number" min="64" max="64000" step="64" value="4096"></label>
+      <label class="field"><span>Max agent steps</span><input id="pg-steps" type="number" min="1" max="16" value="8"></label>
+    </div>
+    <label class="check"><input id="pg-stream" type="checkbox" checked> <span>Stream replies as they are written</span></label>
+    <label class="check"><input id="pg-autoretry" type="checkbox" checked> <span>Wait and retry automatically when rate limited</span></label>
+
+    <div class="pg-tools" id="pg-tools-box">
+      <h3>Agent tools</h3>
+      <ul>
+        <li><code>calculate</code> exact arithmetic</li>
+        <li><code>date_diff</code> days between dates</li>
+        <li><code>get_time</code> the time in any zone</li>
+        <li><code>search_wikipedia</code>, <code>read_wikipedia</code> look facts up and cite them</li>
+        <li><code>text_stats</code> count words and characters</li>
+      </ul>
+      <p>Tools run in your browser. After an answer, a verify step checks every cited link against the pages a tool really opened. Models that reject tools are detected and switched to plain chat automatically.</p>
+    </div>
+
+    <h3>Data</h3>
+    <div class="pg-data-row">
+      <button class="btn btn-ghost btn-sm" type="button" id="pg-export-all">Export all chats (JSON)</button>
+      <label class="btn btn-ghost btn-sm">Import chats<input type="file" id="pg-import" accept="application/json,.json" hidden></label>
+      <button class="btn btn-ghost btn-sm pg-danger" type="button" id="pg-clear-all">Delete all chats</button>
+    </div>
+    <p class="pg-note">Chats and keys are stored only in this browser (localStorage). Requests go straight from your browser to the provider; nothing passes through this site. For real work on your files, <a href="install.html">install OASIS</a>.</p>
+  </form>
+</dialog>
