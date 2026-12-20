@@ -308,6 +308,8 @@ async function copyAssets(out) {
   await fs.mkdir(path.join(assets, 'vendor'), { recursive: true });
   await fs.copyFile(path.join(ROOT, 'node_modules/marked/lib/marked.esm.js'), path.join(assets, 'vendor/marked.esm.js'));
   await fs.copyFile(path.join(ROOT, 'node_modules/dompurify/dist/purify.es.mjs'), path.join(assets, 'vendor/purify.es.mjs'));
+  // Syntax highlighting for code in playground replies; loaded only when a reply has code.
+  await fs.copyFile(path.join(ROOT, 'node_modules/@highlightjs/cdn-assets/es/highlight.min.js'), path.join(assets, 'vendor/highlight.min.js'));
 }
 
 function systemsMarkup(systems, stats) {

@@ -10,7 +10,7 @@ export const PROVIDERS = {
   openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', keyEnv: 'OPENROUTER_API_KEY', provider: 'openrouter', usage: true, keyUrl: 'https://openrouter.ai/keys', prefer: ['openrouter/free', 'openrouter/auto'] },
   openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', keyEnv: 'OPENAI_API_KEY', provider: 'openai', usage: true, keyUrl: 'https://platform.openai.com/api-keys', prefer: ['gpt-6.1-mini', 'gpt-5-mini', 'gpt-4.1-mini', 'gpt-4o-mini'], filter: (id) => /^(gpt|o\d|chatgpt)/i.test(id) && !/(audio|realtime|tts|transcribe|search|image|embedding|moderation|instruct)/i.test(id) },
   groq: { label: 'Groq', base: 'https://api.groq.com/openai/v1', keyEnv: 'GROQ_API_KEY', provider: 'groq', keyUrl: 'https://console.groq.com/keys', prefer: ['llama-3.3-70b-versatile'], filter: (id) => !/(whisper|tts|guard|playai)/i.test(id) },
-  gemini: { label: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', keyEnv: 'GEMINI_API_KEY', provider: 'gemini', keyUrl: 'https://aistudio.google.com/apikey', prefer: ['gemini-2.5-flash', 'gemini-flash-latest'], filter: (id) => /gemini|gemma/i.test(id) && !/(embedding|aqa|imagen|tts|image)/i.test(id), cleanId: (id) => id.replace(/^models\//, '') },
+  gemini: { label: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', keyEnv: 'GEMINI_API_KEY', provider: 'gemini', keyUrl: 'https://aistudio.google.com/apikey', prefer: ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest'], filter: (id) => /gemini|gemma/i.test(id) && !/(embedding|aqa|imagen|tts|image|banana|live|transcribe|translate|native-audio|lyria|robotics|computer-use|decision|genie|deep-research|antigravity|omni|customtools)/i.test(id), cleanId: (id) => id.replace(/^models\//, '') },
   xai: { label: 'xAI', base: 'https://api.x.ai/v1', keyEnv: 'XAI_API_KEY', provider: 'xai', keyUrl: 'https://console.x.ai', prefer: ['grok-4-fast', 'grok-3-mini'], filter: (id) => !/(image|vision-beta)/i.test(id) },
   cerebras: { label: 'Cerebras', base: 'https://api.cerebras.ai/v1', keyEnv: 'CEREBRAS_API_KEY', provider: 'cerebras', keyUrl: 'https://cloud.cerebras.ai', prefer: ['llama-3.3-70b', 'qwen-3-32b'] },
   mistral: { label: 'Mistral', base: 'https://api.mistral.ai/v1', keyEnv: 'MISTRAL_API_KEY', provider: 'mistral', keyUrl: 'https://console.mistral.ai/api-keys', prefer: ['mistral-small-latest'], filter: (id) => !/(embed|moderation|ocr)/i.test(id) },
@@ -25,6 +25,8 @@ const KEY_PATTERNS = [
   [/^sk-or-/i, 'openrouter'],
   [/^gsk_/, 'groq'],
   [/^AIza[\w-]{20,}/, 'gemini'],
+  // Google AI Studio's newer keys start with "AQ." instead of "AIza".
+  [/^AQ\.[\w-]{20,}/, 'gemini'],
   [/^xai-/i, 'xai'],
   [/^csk-/i, 'cerebras'],
   [/^sk-ant-/i, 'anthropic'],
@@ -44,7 +46,8 @@ export function detectProvider(key) {
 const FAMILIES = [
   [/claude|opus|sonnet|haiku/, 'Claude', 'Anthropic', '#D97757'],
   [/^(gpt|o\d\b|o\d-|chatgpt|openai)/, 'GPT', 'OpenAI', '#10A37F'],
-  [/gemini|gemma/, 'Gemini', 'Google', '#4285F4'],
+  [/gemma/, 'Gemma', 'Google', '#1A73E8'],
+  [/gemini/, 'Gemini', 'Google', '#4285F4'],
   [/deepseek/, 'DeepSeek', 'DeepSeek', '#4D6BFE'],
   [/glm|zhipu|chatglm/, 'GLM', 'Zhipu AI', '#3859FF'],
   [/kimi|moonshot/, 'Kimi', 'Moonshot AI', '#8B5CF6'],
@@ -147,7 +150,9 @@ export function modelCards(data, providerId = '') {
     seen.add(card.id);
     cards.push(card);
   }
-  return cards.sort((a, b) => Number(b.free) - Number(a.free) || a.family.localeCompare(b.family) || a.id.localeCompare(b.id));
+  // Free first, then by family, newest version first (gemini-3.8 before gemini-2.5).
+  const version = (id) => Number(/(\d+(?:\.\d+)?)/.exec(id.replace(/^free\//, ''))?.[1] || 0);
+  return cards.sort((a, b) => Number(b.free) - Number(a.free) || a.family.localeCompare(b.family) || version(b.id) - version(a.id) || a.id.localeCompare(b.id));
 }
 
 /** The model to start on: the saved one if still listed, then the provider's preference list, then a free fast one. */
@@ -160,6 +165,23 @@ export function pickDefaultModel(cards, providerId, saved = '') {
   return [...cards].sort((a, b) => score(b) - score(a))[0].id;
 }
 
+/**
+ * Pulls the message and type out of an error body. Providers disagree on the
+ * shape: OpenAI sends {error:{message,type}}, Google wraps that in an array,
+ * some send {message} or {error:"text"}, and some send plain text.
+ */
+export function parseErrorBody(text) {
+  let message = String(text || ''), type = '';
+  try {
+    let j = JSON.parse(message);
+    if (Array.isArray(j)) j = j[0] || {};
+    const e = j.error && typeof j.error === 'object' ? j.error : j;
+    message = e.message || j.message || (typeof j.error === 'string' ? j.error : message);
+    type = String(e.type || e.status || e.code || '');
+  } catch { /* plain text */ }
+  return { message: String(message), type };
+}
+
 /** Classifies an endpoint error so the playground can offer the right fix. */
 export function classifyError(status, message = '', type = '') {
   const m = String(message);
@@ -167,12 +189,62 @@ export function classifyError(status, message = '', type = '') {
     const url = /(https?:\/\/[^\s"')]+)/.exec(m)?.[1] || '';
     return { kind: 'billing', url: url.replace(/[.,;]+$/, '') };
   }
-  if (status === 429 || /rate.?limit|too many requests/i.test(m)) {
+  if (status === 429 || /rate.?limit|too many requests|resource.?exhausted/i.test(m + ' ' + type)) {
     const wait = /(?:retry|try again)[^\d]{0,20}(\d+(?:\.\d+)?)\s*s/i.exec(m) || /(\d+)\s*seconds?/i.exec(m);
     return { kind: 'rate', retryAfter: wait ? Math.ceil(Number(wait[1])) : 0 };
   }
   if (status === 401 || status === 403) return { kind: 'auth' };
-  if (status === 404 || /model.{0,40}(not found|does not exist|invalid|unknown)|invalid model/i.test(m)) return { kind: 'model' };
+  // Retired or unknown models. Google names the replacement ("use models/X").
+  if (status === 404 || /no longer available|deprecated|model.{0,40}(not found|does not exist|invalid|unknown|not supported)|invalid model/i.test(m)) {
+    const suggest = /(?:use|switch to|try)\s+(?:the\s+)?(?:models\/)?([A-Za-z0-9][\w.:/-]*[A-Za-z0-9])/i.exec(m)?.[1] || '';
+    return { kind: 'model', suggest: /^(the|a|an|it|this)$/i.test(suggest) ? '' : suggest };
+  }
   if ((status === 400 || status === 422) && /tool|function/i.test(m)) return { kind: 'tools' };
+  if (status === 500 || status === 502 || status === 503 || status === 504 || status === 529 || /overloaded|high demand|temporarily unavailable|try again later|UNAVAILABLE/.test(m + ' ' + type)) return { kind: 'busy' };
   return { kind: 'http' };
+}
+
+// Models often answer in LaTeX even when asked not to. The playground has no
+// maths renderer, so common LaTeX becomes readable Unicode: $O(\sqrt{n})$ ->
+// O(√n), $a \times b \le c^2$ -> a × b ≤ c². Prices such as "$5 and $10" are
+// left alone because they contain no LaTeX markers. Code spans and fences are
+// never touched.
+const TEX = { times: '×', cdot: '·', div: '÷', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '∼', propto: '∝', infty: '∞', to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', Leftrightarrow: '⇔', implies: '⇒', iff: '⇔', in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩', emptyset: '∅', forall: '∀', exists: '∃', neg: '¬', land: '∧', lor: '∨', sum: '∑', prod: '∏', int: '∫', partial: '∂', nabla: '∇', ldots: '…', cdots: '⋯', dots: '…', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', omega: 'ω', Delta: 'Δ', Gamma: 'Γ', Theta: 'Θ', Lambda: 'Λ', Sigma: 'Σ', Phi: 'Φ', Omega: 'Ω', Pi: 'Π', log: 'log', ln: 'ln', sin: 'sin', cos: 'cos', tan: 'tan', exp: 'exp', min: 'min', max: 'max', lim: 'lim', mod: 'mod', quad: ' ', qquad: '  ', ',': ' ', ';': ' ', '!': '', ' ': ' ', '%': '%', '$': '$', '{': '{', '}': '}', '_': '_', '&': '&', '#': '#' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ', k: 'ᵏ', x: 'ˣ', T: 'ᵀ' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', n: 'ₙ', m: 'ₘ', x: 'ₓ' };
+const script = (text, map, mark) => ([...text].every((c) => map[c]) ? [...text].map((c) => map[c]).join('') : mark + (text.length > 1 ? '(' + text + ')' : text));
+
+export function texToUnicode(tex) {
+  let t = String(tex).trim();
+  for (let i = 0; i < 4; i++) {
+    t = t
+      .replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|textbf|mathcal|mathbb)\s*\{([^{}]*)\}/g, '$1')
+      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => (/^[\w.]+$/.test(a) ? a : '(' + a + ')') + '/' + (/^[\w.]+$/.test(b) ? b : '(' + b + ')'))
+      .replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]*)\}/g, (_, n, x) => (n === '3' ? '∛' : n === '4' ? '∜' : n + '√') + (/^\w+$/.test(x) ? x : '(' + x + ')'))
+      .replace(/\\sqrt\s*\{([^{}]*)\}/g, (_, x) => '√' + (/^\w+$/.test(x) ? x : '(' + x + ')'))
+      .replace(/\\(?:left|right|big|Big|bigg|Bigg)\s*([()[\]|.]|\\[{}|])/g, (_, d) => (d === '.' ? '' : d.replace('\\', '')))
+      .replace(/\^\s*\{([^{}]*)\}/g, (_, x) => script(x, SUP, '^'))
+      .replace(/_\s*\{([^{}]*)\}/g, (_, x) => script(x, SUB, '_'));
+  }
+  return t
+    .replace(/\^([\w+-])/g, (_, x) => script(x, SUP, '^'))
+    .replace(/_([\w])/g, (_, x) => script(x, SUB, '_'))
+    .replace(/\\([A-Za-z]+|[,;! %${}_&#])/g, (m, name) => (name in TEX ? TEX[name] : m))
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const looksLikeTex = (body) => /\\[A-Za-z]|[\^_]|^[A-Za-z]$/.test(body) && !/^\d+([.,]\d+)?$/.test(body);
+
+/** Rewrites $…$, $$…$$, \(…\) and \[…\] outside code into readable text. */
+export function prettifyMath(markdown) {
+  return String(markdown || '').split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((part, i) => {
+    if (i % 2) return part;
+    return part
+      .replace(/\$\$([\s\S]+?)\$\$/g, (_, b) => '\n\n' + texToUnicode(b) + '\n\n')
+      .replace(/\\\[([\s\S]+?)\\\]/g, (_, b) => '\n\n' + texToUnicode(b) + '\n\n')
+      .replace(/\\\((.+?)\\\)/g, (_, b) => texToUnicode(b))
+      .replace(/(^|[^\\$\w])\$(?!\s)([^$\n]{1,300}?)(?<!\s)\$(?![\w$])/g, (m, pre, b) => (looksLikeTex(b) ? pre + texToUnicode(b) : m));
+  }).join('');
 }
