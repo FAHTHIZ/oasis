@@ -29,6 +29,8 @@ const TOKEN_PATTERNS = [
   /\bxox[abprs]-[A-Za-z0-9-]{20,}\b/g,
   /\bAKIA[0-9A-Z]{16}\b/g,
   /\bAIza[0-9A-Za-z_-]{35}\b/g,
+  // Google AI Studio's newer keys: "AQ." then a long token.
+  /\bAQ\.[0-9A-Za-z_-]{30,}/g,
   /\bhf_[A-Za-z0-9]{30,}\b/g,
   /\bnpm_[A-Za-z0-9]{36}\b/g,
   /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/g,

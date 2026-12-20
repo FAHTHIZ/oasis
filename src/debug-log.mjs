@@ -40,7 +40,7 @@ function redact(text) {
   return redactSecretText(String(text))
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/-]{8,}=*/gi, '$1 [redacted]')
     .replace(/(authorization|x-api-key|api[-_]?key|token|secret|password)("?\s*[:=]\s*"?)([^"\s,}]{4,})/gi, (_, k, sep) => k + sep + '[redacted]')
-    .replace(/\b(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|xox[bp]-[A-Za-z0-9-]{8,}|AIza[0-9A-Za-z_-]{20,})/g, '[redacted]');
+    .replace(/\b(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|xox[bp]-[A-Za-z0-9-]{8,}|AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_-]{30,})/g, '[redacted]');
 }
 
 export function debugLog(category, message, data = undefined) {
