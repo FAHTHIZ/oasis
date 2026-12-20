@@ -467,7 +467,7 @@ Engineering benchmarks of the harness itself (tool-call repair, edit application
 
 ## Documentation
 
-The [OASIS website](https://fahthiz.github.io/oasis/) has every guide below as a searchable page, an architecture tour of the core systems and a [playground](https://fahthiz.github.io/oasis/playground.html) that runs on a free model with no key, or on your own key and endpoint.
+The [OASIS website](https://fahthiz.github.io/oasis/) has every guide below as a searchable page, an architecture tour of the core systems and a [playground](https://fahthiz.github.io/oasis/playground.html): a full chat app in the browser with saved chats and model cards. Paste a key from APInex, OpenRouter, OpenAI, Groq, Gemini or xAI and it detects the provider and its models; with no key it uses a free model.
 
 | Get started | Go deeper | Project |
 | --- | --- | --- |

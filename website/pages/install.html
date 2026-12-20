@@ -60,8 +60,7 @@ oasis setup --auto     # detect a local model server and configure it</code></pr
       </div>
       <div class="card case">
         <h3>Or pick a model per run</h3>
-        <div class="code"><pre><code>oasis --model kilo:kilo-auto/free            # free, no key
-APINEX_API_KEY=... oasis --model apinex:MODEL
+        <div class="code"><pre><code>APINEX_API_KEY=... oasis --model apinex:MODEL
 OPENROUTER_API_KEY=... oasis --model openrouter:MODEL
 oasis --model ollama:qwen3:8b                # local</code></pre><button class="copy" type="button">Copy</button></div>
         <p><code>provider:model</code> uses that provider's own key variable. Add backups with <code>--fallback-model</code> and test them with <code>oasis fallback check</code>.</p>
