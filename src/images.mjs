@@ -4,10 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveWorkspacePath } from './tools.mjs';
 import { catalogImageInput } from './model-catalog.mjs';
-import { PNG } from 'image-size/types/png';
-import { JPG } from 'image-size/types/jpg';
-import { GIF } from 'image-size/types/gif';
-import { WEBP } from 'image-size/types/webp';
+import { imageSize } from 'image-size';
 
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
 export const MAX_IMAGE_BYTES = 3_750_000; // ~5 MB once base64-encoded (Anthropic's per-image limit).
@@ -83,7 +80,7 @@ export function imageInputCapability(config = {}, env = process.env) {
 
 // Strict signature check for the four formats every vision provider accepts.
 // image-size's own validators are looser (its PNG check skips the first byte),
-// so they are only used to read dimensions once the type is known.
+// so it is only used to read dimensions, and only when it agrees on the type.
 export function sniffImageType(buffer) {
   if (buffer.length >= 8 && buffer.readUInt32BE(0) === 0x89504e47) return 'image/png';
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
@@ -92,12 +89,16 @@ export function sniffImageType(buffer) {
   return null;
 }
 
-const SIZE_READERS = { 'image/png': PNG, 'image/jpeg': JPG, 'image/gif': GIF, 'image/webp': WEBP };
+// image-size type names for the sniffed media types. Only its public entry point
+// is used: the per-format readers under image-size/types are internal and their
+// calling convention changed in 2.4 (they take a byte view, not a Buffer).
+const SIZE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
 
 function dimensions(buffer, type) {
+  if (!SIZE_TYPES[type]) return {};
   try {
-    const { width, height } = SIZE_READERS[type].calculate(buffer);
-    if (width > 0 && height > 0) return { width, height };
+    const { width, height, type: detected } = imageSize(buffer);
+    if (detected === SIZE_TYPES[type] && width > 0 && height > 0) return { width, height };
   } catch {}
   return {};
 }
