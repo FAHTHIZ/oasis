@@ -13,7 +13,7 @@
     "node": ">=22.19"
   },
   "optionalDependencies": {
-    "modal": "0.11.2",
+    "modal": "0.12.0",
     "node-pty": "1.1.0",
     "sharp": "0.35.6"
   },
@@ -125,7 +125,7 @@
     "htmlparser2": "^12.0.0",
     "idb": "8.0.4",
     "ignore": "7.0.18",
-    "image-size": "2.1.0",
+    "image-size": "2.4.0",
     "imapflow": "^2.12.2",
     "ipaddr.js": "^2.5.0",
     "jsonc-parser": "3.3.1",
