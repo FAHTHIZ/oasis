@@ -67,7 +67,7 @@ jobs:
             echo
             echo "All snapshot tests passed before this patch was generated."
             echo
-            echo "`git apply refresh-data.patch` applies the update from the repository root."
+            echo 'Run `git apply refresh-data.patch` from the repository root.'
             echo
             echo "### Changed files"
             echo ' ```'
