@@ -88,6 +88,10 @@ jobs:
           retention-days: 14
 
   desktop:
+    # The six-platform installer matrix is a release-time check. Main pushes
+    # already run the quality and installer gates; keep desktop packaging for
+    # an explicit release/dry-run dispatch instead of repeating it on every push.
+    if: github.event_name == 'workflow_dispatch'
     name: Build desktop app (${{ matrix.platform }})
     strategy:
       fail-fast: false
