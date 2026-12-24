@@ -1,7 +1,7 @@
 name: Refresh data snapshots
 # Regenerates the bundled data in src/data (models.dev catalog, Gitleaks secret
-# rules, popular-package lists) and proposes the changes on a branch. The tests
-# that read the snapshots run first, so a broken upstream change never lands.
+# rules, popular-package lists). The tests run first; changed snapshots are
+# published as a patch artifact for review. This workflow never creates branches.
 on:
   schedule:
     - cron: '17 3 1 * *'
@@ -15,9 +15,6 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,27 +51,36 @@ jobs:
           }"
       - name: Test the snapshots
         run: node --test test/model-catalog.test.mjs test/secret-rules.test.mjs test/secret-shield.test.mjs test/popular-packages.test.mjs test/pricing-table.test.mjs test/context-windows-claude.test.mjs
-      - name: Propose changes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Package verified snapshot changes
+        id: proposal
         run: |
           if git diff --quiet -- src/data; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Snapshots are current." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          branch=automation/refresh-data
-          # Commit as the repository owner or the person who started the run, never a bot account.
-          git_login="$GITHUB_ACTOR"; git_id="$GITHUB_ACTOR_ID"
-          case "$git_login" in *"[bot]"|"") git_login="$GITHUB_REPOSITORY_OWNER"; git_id="$GITHUB_REPOSITORY_OWNER_ID";; esac
-          git config user.name "$git_login"
-          git config user.email "${git_id}+${git_login}@users.noreply.github.com"
-          git switch -c "$branch"
-          git add src/data
-          git commit -m "Refresh data snapshots ($(date -u +%Y-%m-%d))" -m "$(git diff --cached --stat)"
-          git push --force origin "$branch"
-          compare="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
-          if gh pr view "$branch" >/dev/null 2>&1 || gh pr create --base main --head "$branch" --title "Refresh data snapshots" --body "Regenerated src/data by the Refresh data snapshots workflow; the snapshot tests passed. $compare"; then
-            echo "Pull request opened or updated for $branch." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Pushed $branch. This repository does not let workflows open pull requests; open one here: $compare" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git diff --stat -- src/data > refresh-data-summary.txt
+          git diff --binary -- src/data > refresh-data.patch
+          {
+            echo "## Verified data snapshot refresh"
+            echo
+            echo "All snapshot tests passed before this patch was generated."
+            echo
+            echo "`git apply refresh-data.patch` applies the update from the repository root."
+            echo
+            echo "### Changed files"
+            echo ' ```'
+            cat refresh-data-summary.txt
+            echo ' ```'
+          } > refresh-data-summary.md
+          cat refresh-data-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload proposed snapshot patch
+        if: steps.proposal.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: oasis-data-snapshot-refresh
+          path: |
+            refresh-data.patch
+            refresh-data-summary.md
+          retention-days: 30
