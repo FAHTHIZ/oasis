@@ -42,7 +42,7 @@ test('a desktop host stores the verified provider itself and no config file is w
 
 test('a desktop host answers update checks and installs only through its own prompt', async (t) => {
   const calls = [];
-  const status = { phase: 'available', current: '1.0.0', available: true, canInstall: true, latest: { version: '9.9.9', url: 'https://github.com/FAHTHIZ/oasis/releases/tag/v9.9.9' }, checkedAt: '2026-11-10T00:00:00Z' };
+  const status = { phase: 'available', current: '1.0.0', available: true, canInstall: true, latest: { version: '9.9.9', url: 'https://github.com/FenXtD/oasis/releases/tag/v9.9.9' }, checkedAt: '2026-11-10T00:00:00Z' };
   const appUpdate = {
     status: () => { calls.push('status'); return status; },
     check: async () => { calls.push('check'); return status; },

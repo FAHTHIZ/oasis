@@ -43,7 +43,7 @@ test('stripAiAttribution keeps the message and human trailers', () => {
 });
 
 test('commitIdentity uses the human who triggered the run, never a bot', () => {
-  assert.deepEqual(commitIdentity({ GITHUB_ACTOR: 'FAHTHIZ', GITHUB_ACTOR_ID: '252817169', GITHUB_REPOSITORY: 'FAHTHIZ/oasis' }), { name: 'FAHTHIZ', email: '252817169+FAHTHIZ@users.noreply.github.com' });
+  assert.deepEqual(commitIdentity({ GITHUB_ACTOR: 'FenXtD', GITHUB_ACTOR_ID: '252817169', GITHUB_REPOSITORY: 'FenXtD/oasis' }), { name: 'FenXtD', email: '252817169+FenXtD@users.noreply.github.com' });
   assert.deepEqual(commitIdentity({ GITHUB_ACTOR: 'github-actions[bot]', GITHUB_ACTOR_ID: '41898282', GITHUB_REPOSITORY_OWNER: 'acme', GITHUB_REPOSITORY_OWNER_ID: '7' }), { name: 'acme', email: '7+acme@users.noreply.github.com' });
   assert.deepEqual(commitIdentity({ GITHUB_ACTOR: 'dependabot[bot]', GITHUB_REPOSITORY: 'someone/repo' }), { name: 'someone', email: 'someone@users.noreply.github.com' });
   assert.deepEqual(commitIdentity({ GITHUB_ACTOR: 'a' }, { name: 'Jane', email: 'j@x.dev' }), { name: 'Jane', email: 'j@x.dev' });

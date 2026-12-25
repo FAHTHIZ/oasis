@@ -32,9 +32,9 @@ test('repository identity, package keywords and GitHub topics are aligned', asyn
 
 test('issue-template contact links point to live support, releases and private security reporting', async () => {
   const config = await read('../.github/ISSUE_TEMPLATE/config.yml');
-  assert.ok(config.includes('https://github.com/FAHTHIZ/oasis/security/advisories/new'));
-  assert.ok(config.includes('https://github.com/FAHTHIZ/oasis/discussions'));
-  assert.ok(config.includes('https://github.com/FAHTHIZ/oasis/releases'));
+  assert.ok(config.includes('https://github.com/FenXtD/oasis/security/advisories/new'));
+  assert.ok(config.includes('https://github.com/FenXtD/oasis/discussions'));
+  assert.ok(config.includes('https://github.com/FenXtD/oasis/releases'));
   assert.ok(config.includes('https://fahthiz.github.io/oasis/'));
   assert.ok(!config.includes('https://fahthiz.github.io/oasis/app/'), 'Issue templates must not link to the retired standalone browser app.');
   assert.ok(!config.includes('docs/USER_GUIDE.md'));
@@ -57,7 +57,7 @@ test('contributor policies exist outside the installable npm package', async () 
 test('CLI help and onboarding messages do not link to removed documentation', async () => {
   const cli = (await read('../src/cli.mjs')) + (await read('../src/cli-help.mjs'));
   assert.ok(cli.includes('Docs: https://github.com/FenXtD/oasis#readme'));
-  assert.ok(cli.includes('Guide: https://github.com/FAHTHIZ/oasis#install'));
+  assert.ok(cli.includes('Guide: https://github.com/FenXtD/oasis#install'));
   // Links into docs/ must name a file that is in the repository.
   const { existsSync } = await import('node:fs');
   for (const [, doc] of cli.matchAll(/github\.com\/FAHTHIZ\/oasis\/blob\/main\/(docs\/[\w./-]+\.md)/g)) assert.ok(existsSync(new URL('../' + doc, import.meta.url)), 'CLI links to missing ' + doc);

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createDesktopUpdater } from '../desktop/updater.mjs';
 
-const BASE = 'https://github.com/FAHTHIZ/oasis/releases/download/v1.1.0/';
+const BASE = 'https://github.com/FenXtD/oasis/releases/download/v1.1.0/';
 
 function fakeElectron({ responses = [] } = {}) {
   const calls = [];
@@ -40,7 +40,7 @@ function releaseFetch({ installer = 'new build', tamper = false, latest = 'v1.1.
   const sums = names.filter((n) => n !== 'SHA256SUMS').map((n) => digest + '  ' + n).join('\n') + '\n';
   return async (url) => {
     if (url.endsWith('/releases/latest')) {
-      return { ok: true, status: 200, json: async () => ({ tag_name: latest, name: 'OASIS ' + latest, body: 'Faster startup\nUpdate notices', html_url: 'https://github.com/FAHTHIZ/oasis/releases/tag/' + latest, assets: names.map((name) => ({ name, size: installer.length, browser_download_url: BASE + name })) }) };
+      return { ok: true, status: 200, json: async () => ({ tag_name: latest, name: 'OASIS ' + latest, body: 'Faster startup\nUpdate notices', html_url: 'https://github.com/FenXtD/oasis/releases/tag/' + latest, assets: names.map((name) => ({ name, size: installer.length, browser_download_url: BASE + name })) }) };
     }
     const name = url.split('/').pop();
     const bytes = Buffer.from(name === 'SHA256SUMS' ? sums : (tamper ? 'evil' : installer));
@@ -133,7 +133,7 @@ test('an Intel Mac without a matching image is sent to the release page', async 
   assert.equal(status.available, true);
   assert.equal(status.canInstall, false);
   await updater.install();
-  assert.ok(calls.some((c) => c.startsWith('external:https://github.com/FAHTHIZ/oasis/releases/tag/v1.1.0')));
+  assert.ok(calls.some((c) => c.startsWith('external:https://github.com/FenXtD/oasis/releases/tag/v1.1.0')));
 });
 
 test('skip this version silences later background checks', async (t) => {

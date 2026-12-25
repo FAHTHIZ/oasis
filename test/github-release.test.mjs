@@ -4,14 +4,14 @@ import { fetchLatestRelease, githubApiHeaders, parseExpandedAssets, resolveTagCo
 import { checkForAppUpdate } from '../src/app-update.mjs';
 import { latestReleaseCommit } from '../src/update.mjs';
 
-const REPO = 'FAHTHIZ/oasis';
+const REPO = 'FenXtD/oasis';
 const SHA = '900c76f718066940b0895e1576d552e374b0faa3';
 const ASSETS_HTML = [
-  '<a href="/FAHTHIZ/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe" rel="nofollow">',
-  '<a href="/FAHTHIZ/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe" rel="nofollow">',
-  '<a href="/FAHTHIZ/oasis/releases/download/v1.1.0/OASIS-1.1.0-arm64.dmg">',
-  '<a href="/FAHTHIZ/oasis/releases/download/v1.1.0/SHA256SUMS">',
-  '<a href="/FAHTHIZ/oasis/archive/refs/tags/v1.1.0.zip">',
+  '<a href="/FenXtD/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe" rel="nofollow">',
+  '<a href="/FenXtD/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe" rel="nofollow">',
+  '<a href="/FenXtD/oasis/releases/download/v1.1.0/OASIS-1.1.0-arm64.dmg">',
+  '<a href="/FenXtD/oasis/releases/download/v1.1.0/SHA256SUMS">',
+  '<a href="/FenXtD/oasis/archive/refs/tags/v1.1.0.zip">',
   '<a href="/evil/repo/releases/download/v1.1.0/OASIS-1.1.0-x64.exe">'
 ].join('\n');
 
@@ -20,12 +20,12 @@ function rateLimitedFetch(calls) {
     calls.push({ url: String(url), init });
     const u = String(url);
     if (u.startsWith('https://api.github.com/')) return new Response('{"message":"API rate limit exceeded"}', { status: 403 });
-    if (u === 'https://github.com/FAHTHIZ/oasis/releases/latest') {
+    if (u === 'https://github.com/FenXtD/oasis/releases/latest') {
       assert.equal(init.redirect, 'manual');
-      return new Response(null, { status: 302, headers: { location: 'https://github.com/FAHTHIZ/oasis/releases/tag/v1.1.0' } });
+      return new Response(null, { status: 302, headers: { location: 'https://github.com/FenXtD/oasis/releases/tag/v1.1.0' } });
     }
-    if (u === 'https://github.com/FAHTHIZ/oasis/releases/expanded_assets/v1.1.0') return new Response(ASSETS_HTML, { status: 200 });
-    if (u === 'https://github.com/FAHTHIZ/oasis/commits/v1.1.0.atom') return new Response('<feed><entry><id>tag:github.com,2008:Grit::Commit/' + SHA + '</id></entry><entry><id>tag:github.com,2008:Grit::Commit/' + 'a'.repeat(40) + '</id></entry></feed>', { status: 200 });
+    if (u === 'https://github.com/FenXtD/oasis/releases/expanded_assets/v1.1.0') return new Response(ASSETS_HTML, { status: 200 });
+    if (u === 'https://github.com/FenXtD/oasis/commits/v1.1.0.atom') return new Response('<feed><entry><id>tag:github.com,2008:Grit::Commit/' + SHA + '</id></entry><entry><id>tag:github.com,2008:Grit::Commit/' + 'a'.repeat(40) + '</id></entry></feed>', { status: 200 });
     return new Response('nope', { status: 500 });
   };
 }
@@ -39,7 +39,7 @@ test('githubApiHeaders adds a token only when one is configured', () => {
 test('parseExpandedAssets keeps only this release\'s downloads, once each', () => {
   const assets = parseExpandedAssets(ASSETS_HTML, REPO, 'v1.1.0');
   assert.deepEqual(assets.map((a) => a.name), ['OASIS-1.1.0-x64.exe', 'OASIS-1.1.0-arm64.dmg', 'SHA256SUMS']);
-  assert.equal(assets[0].browser_download_url, 'https://github.com/FAHTHIZ/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe');
+  assert.equal(assets[0].browser_download_url, 'https://github.com/FenXtD/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe');
 });
 
 test('a rate-limited API falls back to github.com for the release, assets and commit', async () => {
@@ -74,7 +74,7 @@ test('other API errors still fail clearly instead of guessing', async () => {
 test('no releases yet is not an error', async () => {
   const fetchImpl = async (url) => String(url).startsWith('https://api.github.com/')
     ? new Response('{}', { status: 429 })
-    : new Response(null, { status: 302, headers: { location: 'https://github.com/FAHTHIZ/oasis/releases' } });
+    : new Response(null, { status: 302, headers: { location: 'https://github.com/FenXtD/oasis/releases' } });
   assert.equal(await fetchLatestRelease(REPO, { fetchImpl, env: {} }), null);
 });
 

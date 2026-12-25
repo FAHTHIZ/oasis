@@ -12,7 +12,7 @@ test('latestReleaseCommit resolves the latest stable tag to its exact commit', a
     { sha: SHA_B }
   ];
   const latest = await latestReleaseCommit({ fetch: async (url) => { urls.push(url); return { ok: true, json: async () => payloads.shift() }; } });
-  assert.deepEqual(urls, ['https://api.github.com/repos/FAHTHIZ/oasis/releases/latest','https://api.github.com/repos/FAHTHIZ/oasis/commits/v0.4.0']);
+  assert.deepEqual(urls, ['https://api.github.com/repos/FenXtD/oasis/releases/latest','https://api.github.com/repos/FenXtD/oasis/commits/v0.4.0']);
   assert.deepEqual(latest, { sha: SHA_B, tag: 'v0.4.0', message: 'OASIS 0.4.0', date: '2026-10-30T00:00:00Z' });
 });
 
@@ -36,7 +36,7 @@ test('archive installs read the immutable commit SHA from npm metadata', async (
 });
 
 test('npm updates use the exact release archive and preserve custom prefixes', async () => {
-  const installed = await installedVersion('/npm-install', { exec: async () => JSON.stringify({ dependencies: { 'oasis-oss': { resolved: 'git+ssh://git@github.com/FAHTHIZ/oasis.git#' + SHA_A } } }) });
+  const installed = await installedVersion('/npm-install', { exec: async () => JSON.stringify({ dependencies: { 'oasis-oss': { resolved: 'git+ssh://git@github.com/FenXtD/oasis.git#' + SHA_A } } }) });
   const latest = { sha: SHA_B, tag: 'v0.4.0', message: 'OASIS 0.4.0', date: '2026-10-30T00:00:00Z' };
   assert.deepEqual(updatePlan(installed, latest).steps, [{ command: 'npm', args: ['install', '-g', INSTALL_SPEC + SHA_B + '.tar.gz'] }]);
   assert.deepEqual(updatePlan({ ...installed, npmPrefix: '/prefix' }, latest).steps[0].args, ['install', '-g', '--prefix', '/prefix', INSTALL_SPEC + SHA_B + '.tar.gz']);
@@ -64,7 +64,7 @@ test('Homebrew installs update through brew, never by rewriting the Cellar with 
   assert.deepEqual(installed, { kind: 'homebrew', commit: '', version: '1.1.0', root });
   assert.deepEqual(updatePlan(installed, { tag: 'v1.1.0', sha: 'a'.repeat(40) }), { upToDate: true });
   const plan = updatePlan(installed, { tag: 'v1.2.0', sha: 'b'.repeat(40) });
-  assert.deepEqual(plan.steps, [{ command: 'brew', args: ['upgrade', 'fahthiz/oasis/oasis-cli'] }]);
+  assert.deepEqual(plan.steps, [{ command: 'brew', args: ['upgrade', 'fenxtd/oasis/oasis-cli'] }]);
   const text = describeUpdate(installed, { tag: 'v1.2.0', sha: 'b'.repeat(40) }, plan);
   assert.match(text, /Installed: v1\.1\.0 \(now numbered 0\.2\.0\) \(homebrew install\)/);
   assert.match(text, /brew "upgrade" "fahthiz\/oasis\/oasis-cli"/);

@@ -53,8 +53,8 @@ test('shell release resolver falls back to the newest stable Git tag when no Rel
   const harness = [
     'globalThis.fetch = async (url) => {',
     '  const target = String(url);',
-    '  if (target === "https://api.github.com/repos/FAHTHIZ/oasis/releases/latest") return { ok: false, status: 404, json: async () => ({ message: "Not Found" }) };',
-    '  if (target === "https://api.github.com/repos/FAHTHIZ/oasis/tags?per_page=100") return { ok: true, status: 200, json: async () => ' + JSON.stringify(tags) + ' };',
+    '  if (target === "https://api.github.com/repos/FenXtD/oasis/releases/latest") return { ok: false, status: 404, json: async () => ({ message: "Not Found" }) };',
+    '  if (target === "https://api.github.com/repos/FenXtD/oasis/tags?per_page=100") return { ok: true, status: 200, json: async () => ' + JSON.stringify(tags) + ' };',
     '  throw new Error("Unexpected URL: " + target);',
     '};',
     embedded[1]
@@ -74,12 +74,12 @@ test('shell release resolver is valid JavaScript and falls back from API rate li
   const embedded = shell.match(/node --input-type=module -e '\n([\s\S]*?)\n'\n}/);
   assert.ok(embedded, 'installer must contain its embedded Node release resolver');
   const sha = '0123456789abcdef0123456789abcdef01234567';
-  const html = '<a data-hovercard-type="commit" data-hovercard-url="/FAHTHIZ/oasis/commit/' + sha +
-    '/hovercard" href="https://github.com/FAHTHIZ/oasis/commit/' + sha + '"><code>0123456</code></a>';
+  const html = '<a data-hovercard-type="commit" data-hovercard-url="/FenXtD/oasis/commit/' + sha +
+    '/hovercard" href="https://github.com/FenXtD/oasis/commit/' + sha + '"><code>0123456</code></a>';
   const harness = [
     'globalThis.fetch = async (url) => {',
     '  if (String(url).startsWith("https://api.github.com/")) return { ok: false, status: 403, json: async () => ({}) };',
-    '  if (String(url) === "https://github.com/FAHTHIZ/oasis/releases/latest") return { ok: true, status: 200, url: "https://github.com/FAHTHIZ/oasis/releases/tag/v9.8.7", text: async () => ' + JSON.stringify(html) + ' };',
+    '  if (String(url) === "https://github.com/FenXtD/oasis/releases/latest") return { ok: true, status: 200, url: "https://github.com/FenXtD/oasis/releases/tag/v9.8.7", text: async () => ' + JSON.stringify(html) + ' };',
     '  throw new Error("Unexpected URL: " + url);',
     '};',
     embedded[1]
@@ -104,8 +104,8 @@ test('shell release resolver falls back to the public Atom feed when release HTM
     'globalThis.fetch = async (url) => {',
     '  const target = String(url);',
     '  if (target.startsWith("https://api.github.com/")) return { ok: false, status: 403, json: async () => ({}) };',
-    '  if (target === "https://github.com/FAHTHIZ/oasis/releases/latest") return { ok: true, status: 200, url: "https://github.com/FAHTHIZ/oasis/releases/tag/v9.8.7", text: async () => "<html>no commit SHA here</html>" };',
-    '  if (target === "https://github.com/FAHTHIZ/oasis/commits/v9.8.7.atom") return { ok: true, status: 200, text: async () => ' + JSON.stringify(atom) + ' };',
+    '  if (target === "https://github.com/FenXtD/oasis/releases/latest") return { ok: true, status: 200, url: "https://github.com/FenXtD/oasis/releases/tag/v9.8.7", text: async () => "<html>no commit SHA here</html>" };',
+    '  if (target === "https://github.com/FenXtD/oasis/commits/v9.8.7.atom") return { ok: true, status: 200, text: async () => ' + JSON.stringify(atom) + ' };',
     '  throw new Error("Unexpected URL: " + target);',
     '};',
     embedded[1]
@@ -130,7 +130,7 @@ test('Windows installer has the same public-page and Atom-feed fallbacks for API
   assert.match(powershell, /release-resolution[.]ps1/);
   assert.ok(helper.includes('RequestMessage.RequestUri'), 'Windows fallback must use the final redirected release URL in PowerShell 7.');
   assert.ok(helper.includes('ResponseUri'), 'Windows fallback must support the redirected URL shape in Windows PowerShell.');
-  assert.ok(helper.includes('FAHTHIZ/oasis/releases/tag/(v[0-9]+'), 'Windows fallback must accept relative GitHub release links.');
+  assert.ok(helper.includes('FenXtD/oasis/releases/tag/(v[0-9]+'), 'Windows fallback must accept relative GitHub release links.');
   assert.ok(helper.includes('Resolve-OasisCommitFromAtom'), 'Windows fallback must keep the Atom commit resolver in its tested helper.');
 });
 

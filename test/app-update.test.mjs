@@ -12,10 +12,10 @@ import {
 const ASSETS = [
   'latest.yml', 'latest-mac.yml', 'latest-linux.yml', 'OASIS-1.1.0-amd64.deb', 'OASIS-1.1.0-arm64.dmg',
   'OASIS-1.1.0-arm64.dmg.blockmap', 'OASIS-1.1.0-x64.exe', 'OASIS-1.1.0-x64.exe.blockmap', 'OASIS-1.1.0-x86_64.AppImage', 'SHA256SUMS'
-].map((name) => ({ name, size: 10, browser_download_url: 'https://github.com/FAHTHIZ/oasis/releases/download/v1.1.0/' + name }));
+].map((name) => ({ name, size: 10, browser_download_url: 'https://github.com/FenXtD/oasis/releases/download/v1.1.0/' + name }));
 
 function release(tag, extra = {}) {
-  return { tag_name: tag, name: 'OASIS ' + tag, body: 'Notes', html_url: 'https://github.com/FAHTHIZ/oasis/releases/tag/' + tag, published_at: '2026-11-05T00:00:00Z', assets: ASSETS, draft: false, prerelease: false, ...extra };
+  return { tag_name: tag, name: 'OASIS ' + tag, body: 'Notes', html_url: 'https://github.com/FenXtD/oasis/releases/tag/' + tag, published_at: '2026-11-05T00:00:00Z', assets: ASSETS, draft: false, prerelease: false, ...extra };
 }
 
 function jsonFetch(map) {
@@ -56,7 +56,7 @@ test('the asset picker matches each installer and architecture, ignoring blockma
 });
 
 test('stable checks report a newer release with the right installer', async () => {
-  const fetchImpl = jsonFetch({ 'https://api.github.com/repos/FAHTHIZ/oasis/releases/latest': release('v1.1.0') });
+  const fetchImpl = jsonFetch({ 'https://api.github.com/repos/FenXtD/oasis/releases/latest': release('v1.1.0') });
   const result = await checkForAppUpdate({ currentVersion: '1.0.0', kind: 'nsis', arch: 'x64', fetchImpl });
   assert.equal(result.available, true);
   assert.equal(result.latest.version, '1.1.0');
@@ -72,8 +72,8 @@ test('stable checks report a newer release with the right installer', async () =
 
 test('stable checks ignore pre-releases, while the beta channel accepts them', async () => {
   const fetchImpl = jsonFetch({
-    'https://api.github.com/repos/FAHTHIZ/oasis/releases/latest': release('v1.2.0-rc.1', { prerelease: true }),
-    'https://api.github.com/repos/FAHTHIZ/oasis/releases?per_page=20': [release('v1.1.0'), release('v1.2.0-rc.1', { prerelease: true }), release('garbage'), release('v9.0.0', { draft: true })]
+    'https://api.github.com/repos/FenXtD/oasis/releases/latest': release('v1.2.0-rc.1', { prerelease: true }),
+    'https://api.github.com/repos/FenXtD/oasis/releases?per_page=20': [release('v1.1.0'), release('v1.2.0-rc.1', { prerelease: true }), release('garbage'), release('v9.0.0', { draft: true })]
   });
   assert.equal((await checkForAppUpdate({ currentVersion: '1.1.0', fetchImpl })).available, false);
   const beta = await checkForAppUpdate({ currentVersion: '1.1.0', channel: 'beta', fetchImpl });
@@ -117,8 +117,8 @@ test('downloads are verified against SHA256SUMS before they are kept', async () 
     const payload = 'installer bytes';
     const digest = createHash('sha256').update(payload).digest('hex');
     const update = {
-      asset: { name: 'OASIS-1.1.0-x64.exe', url: 'https://github.com/FAHTHIZ/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe', size: payload.length },
-      checksumsUrl: 'https://github.com/FAHTHIZ/oasis/releases/download/v1.1.0/SHA256SUMS'
+      asset: { name: 'OASIS-1.1.0-x64.exe', url: 'https://github.com/FenXtD/oasis/releases/download/v1.1.0/OASIS-1.1.0-x64.exe', size: payload.length },
+      checksumsUrl: 'https://github.com/FenXtD/oasis/releases/download/v1.1.0/SHA256SUMS'
     };
     const progress = [];
     const ok = await downloadVerifiedAsset(update, { directory: dir, fetchImpl: bodyFetch({ 'OASIS-1.1.0-x64.exe': payload, SHA256SUMS: digest + '  OASIS-1.1.0-x64.exe\n' }), onProgress: (p) => progress.push(p) });
@@ -192,7 +192,7 @@ test('the CLI notice is instant from cache, bounded on a cold start, and respect
   const dir = await mkdtemp(path.join(os.tmpdir(), 'oasis-update-cli-'));
   try {
     const statePath = path.join(dir, 'state.json');
-    const fetchImpl = jsonFetch({ 'https://api.github.com/repos/FAHTHIZ/oasis/releases/latest': release('v1.1.0') });
+    const fetchImpl = jsonFetch({ 'https://api.github.com/repos/FenXtD/oasis/releases/latest': release('v1.1.0') });
     const notice = await cliUpdateNotice({ statePath, currentVersion: '1.0.0', env: {}, fetchImpl });
     assert.match(notice, /OASIS 1\.1\.0 is available \(you have 1\.0\.0\)\. Run oasis update/);
     assert.equal(await cliUpdateNotice({ statePath, currentVersion: '1.1.0', env: {}, fetchImpl }), '');

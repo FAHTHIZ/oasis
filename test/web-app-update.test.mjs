@@ -26,7 +26,7 @@ test('the CLI-hosted workspace reports a newer release and the command to instal
   let calls = 0;
   const updateFetchImpl = async () => {
     calls += 1;
-    return { ok: true, status: 200, json: async () => ({ tag_name: 'v' + next, name: 'OASIS v' + next, html_url: 'https://github.com/FAHTHIZ/oasis/releases/tag/v' + next, assets: [] }) };
+    return { ok: true, status: 200, json: async () => ({ tag_name: 'v' + next, name: 'OASIS v' + next, html_url: 'https://github.com/FenXtD/oasis/releases/tag/v' + next, assets: [] }) };
   };
   const { base, auth, root } = await withServer(t, { updateFetchImpl });
   const anonymous = await fetch(base + '/api/app/update');
@@ -73,7 +73,7 @@ test('Check now (?refresh=1) bypasses the six-hour cache in the CLI-hosted works
   let calls = 0;
   const updateFetchImpl = async () => {
     calls += 1;
-    return { ok: true, status: 200, json: async () => ({ tag_name: 'v' + next, name: 'OASIS v' + next, html_url: 'https://github.com/FAHTHIZ/oasis/releases/tag/v' + next, assets: [] }) };
+    return { ok: true, status: 200, json: async () => ({ tag_name: 'v' + next, name: 'OASIS v' + next, html_url: 'https://github.com/FenXtD/oasis/releases/tag/v' + next, assets: [] }) };
   };
   const { base, auth } = await withServer(t, { updateFetchImpl });
   await (await fetch(base + '/api/app/update', { headers: auth })).json();

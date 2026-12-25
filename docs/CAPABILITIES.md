@@ -7,7 +7,7 @@ performance claim.
 
 | Label | Meaning |
 | --- | --- |
-| **Stable** | In the latest release ([v0.13.0](https://github.com/FAHTHIZ/oasis/releases/latest)), covered by automated tests and exercised in live runs on Linux. |
+| **Stable** | In the latest release ([v0.13.0](https://github.com/FenXtD/oasis/releases/latest)), covered by automated tests and exercised in live runs on Linux. |
 | **Released, lightly tested** | In the latest release and covered by unit or integration tests, but with few real-world hours. Expect rough edges. |
 | **Unreleased** | Merged on `main` and tested, but not in a tagged release yet. Install from source to use it. See [Unreleased in the changelog](../CHANGELOG.md#unreleased). |
 | **Experimental** | Works, but the interface or behaviour may change, or it depends on platform pieces OASIS cannot test in CI. |
@@ -158,7 +158,7 @@ performance claim.
 | Limitation | Why | Workaround |
 | --- | --- | --- |
 | No tuning for one model family | OASIS works across many providers, so prompts and tool schemas cannot be tuned for a single vendor's models the way a vendor's own agent can. | `oasis connect` tests candidate models with a real tool call and keeps the first that works. |
-| Few real-world hours | The automated suite is large (more than 4,300 tests), but the user base is small, so edge cases surface more slowly. | Report problems in [Issues](https://github.com/FAHTHIZ/oasis/issues). |
+| Few real-world hours | The automated suite is large (more than 4,300 tests), but the user base is small, so edge cases surface more slowly. | Report problems in [Issues](https://github.com/FenXtD/oasis/issues). |
 | Edits are applied without asking in `default` mode | A deliberate choice for speed; edits are checkpointed and can be rewound, and protected config paths still prompt. | Use `plan` mode, or `ask` rules for `edit_file`. |
 | Plugin cost | Each enabled plugin adds tools and prompt text. | Large MCP servers move behind `tool_search`; skills are listed by name and loaded on demand. |
 | Small local models | Small models follow long tool lists less reliably, and some local servers default to a 4,096-token window. | `oasis connect http://localhost:11434` creates a 32K-window `-oasis` copy of an Ollama model. |

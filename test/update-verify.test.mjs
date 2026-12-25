@@ -7,7 +7,7 @@ import { releaseTarballAssets, parseSha256Sums, sha256Hex, tarballPackageJson, v
 import { latestReleaseCommit, installedVersion, updatePlan, describeUpdate, VERIFIED_TARBALL } from '../src/update.mjs';
 
 const SHA = 'c'.repeat(40);
-const BASE = 'https://github.com/FAHTHIZ/oasis/releases/download/v1.9.0/';
+const BASE = 'https://github.com/FenXtD/oasis/releases/download/v1.9.0/';
 
 // A minimal ustar archive, gzipped like `npm pack` output.
 function tarball(files) {
@@ -86,7 +86,7 @@ test('provenance is checked with gh against the release workflow, tag and commit
   assert.equal(verified.status, 'verified');
   const args = calls[0];
   assert.equal(args[0], 'gh');
-  for (const [flag, value] of [['--repo', 'FAHTHIZ/oasis'], ['--signer-workflow', RELEASE_WORKFLOW], ['--source-ref', 'refs/tags/v1.9.0'], ['--source-digest', SHA]]) assert.equal(args[args.indexOf(flag) + 1], value, flag);
+  for (const [flag, value] of [['--repo', 'FenXtD/oasis'], ['--signer-workflow', RELEASE_WORKFLOW], ['--source-ref', 'refs/tags/v1.9.0'], ['--source-digest', SHA]]) assert.equal(args[args.indexOf(flag) + 1], value, flag);
   assert.ok(args.includes('--deny-self-hosted-runners'));
   const status = async (result) => (await verifyProvenance('/x', { tag: 'v1.9.0', exec: async () => result })).status;
   assert.equal(await status({ code: 'ENOENT', stdout: '', stderr: '' }), 'unavailable');
