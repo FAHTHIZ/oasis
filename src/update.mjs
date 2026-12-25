@@ -10,8 +10,8 @@ import semverCompare from 'semver/functions/compare.js';
 import { canonicalVersion, describeVersion } from './version-lineage.mjs';
 
 const execFileAsync = promisify(execFile);
-const UPDATE_REPO = 'FAHTHIZ/oasis';
-export const INSTALL_SPEC = 'https://github.com/FAHTHIZ/oasis/archive/';
+const UPDATE_REPO = 'FenXtD/oasis';
+export const INSTALL_SPEC = 'https://github.com/FenXtD/oasis/archive/';
 // Stands in for the verified local tarball path in a plan's npm step.
 export const VERIFIED_TARBALL = '<verified release tarball>';
 
@@ -100,7 +100,7 @@ export function updatePlan(installed, latest) {
   if (installed.kind !== 'git' && newerThanRelease(installed, latest)) return { upToDate: true, newer: true };
   if (installed.kind === 'homebrew') {
     if (installed.version && 'v' + installed.version === latest.tag) return { upToDate: true };
-    return { upToDate: false, steps: [{ command: 'brew', args: ['upgrade', 'fahthiz/oasis/oasis-cli'] }] };
+    return { upToDate: false, steps: [{ command: 'brew', args: ['upgrade', 'fenxtd/oasis/oasis-cli'] }] };
   }
   if (installed.kind === 'git') {
     if (installed.dirty) return { upToDate: false, blocked: 'Your OASIS checkout has uncommitted changes; commit or stash them, then run oasis update.' };

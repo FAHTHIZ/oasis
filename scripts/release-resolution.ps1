@@ -14,11 +14,11 @@ function Resolve-OasisReleaseTagFromResponse {
         }
     } catch { }
 
-    $tagPattern = 'github\.com/FAHTHIZ/oasis/releases/tag/(v[0-9]+\.[0-9]+\.[0-9]+)(?:[/?#]|$)'
+    $tagPattern = 'github\.com/FenXtD/oasis/releases/tag/(v[0-9]+\.[0-9]+\.[0-9]+)(?:[/?#]|$)'
     $tagMatch = [regex]::Match($finalUrl, $tagPattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     if (-not $tagMatch.Success) {
         $pageHtml = [string]$Response.Content
-        $linkPattern = '/FAHTHIZ/oasis/releases/tag/(v[0-9]+\.[0-9]+\.[0-9]+)'
+        $linkPattern = '/FenXtD/oasis/releases/tag/(v[0-9]+\.[0-9]+\.[0-9]+)'
         $tagMatch = [regex]::Match($pageHtml, $linkPattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     }
     if (-not $tagMatch.Success) {

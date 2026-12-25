@@ -59,7 +59,7 @@ export async function githubInstallPlan(root, config = {}, options = {}) {
     '      - uses: actions/checkout@v4',
     '        with:',
     '          fetch-depth: 0',
-    '      - uses: FAHTHIZ/oasis@main',
+    '      - uses: FenXtD/oasis@main',
     '        with:',
     '          api_key: ${{ secrets.OASIS_API_KEY }}',
     '          protocol: ' + protocol,

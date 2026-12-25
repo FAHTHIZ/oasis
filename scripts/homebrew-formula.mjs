@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Write the Homebrew formula for a published release:
-//   Formula/oasis-cli.rb  CLI and web workspace (macOS, Linux):  brew install fahthiz/oasis/oasis-cli
-// after `brew tap fahthiz/oasis https://github.com/FAHTHIZ/oasis`.
+//   Formula/oasis-cli.rb  CLI and web workspace (macOS, Linux):  brew install fenxtd/oasis/oasis-cli
+// after `brew tap fenxtd/oasis https://github.com/FenXtD/oasis`.
 // The release workflow runs this after publishing and commits the result to
 // main; it can also be run by hand:
 //   node scripts/homebrew-formula.mjs --version 0.11.0 --source-sha <sha256 of the tag tarball>
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FORMULA_PATH = path.join(ROOT, 'Formula', 'oasis-cli.rb');
-const REPOSITORY = 'FAHTHIZ/oasis';
+const REPOSITORY = 'FenXtD/oasis';
 
 // The CLI formula installs the tagged source tarball with Homebrew's npm support
 // (it runs `npm pack`, then a global install into libexec), on Homebrew's Node.
@@ -22,7 +22,7 @@ export function renderFormula(version, sourceSha) {
 # Do not edit by hand: the release workflow rewrites this file for each release.
 class OasisCli < Formula
   desc "Open-source, model-agnostic agent runtime for the terminal, browser and editors"
-  homepage "https://github.com/FAHTHIZ/oasis"
+  homepage "https://github.com/FenXtD/oasis"
   url "https://github.com/${REPOSITORY}/archive/refs/tags/v${version}.tar.gz"
   sha256 "${sourceSha}"
   license "Apache-2.0"

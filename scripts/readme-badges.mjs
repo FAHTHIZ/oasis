@@ -135,10 +135,10 @@ ${glow ? `<circle class="p" cx="15" cy="12" r="4" fill="${color}" opacity=".35"/
 // The README badge rows. `href` is used by the README, not by the SVG.
 export const BADGE_ROWS = [
   [
-    { id: 'release', icon: 'tag', label: 'release', value: 'stable', accent: true, href: 'https://github.com/FAHTHIZ/oasis/releases/latest' },
+    { id: 'release', icon: 'tag', label: 'release', value: 'stable', accent: true, href: 'https://github.com/FenXtD/oasis/releases/latest' },
     { id: 'license', icon: 'scale', label: 'license', value: 'Apache 2.0', accent: true, href: 'LICENSE' },
-    { id: 'tests', icon: 'flask', label: 'tests', value: '4,500+', accent: true, href: 'https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml' },
-    { id: 'ci', icon: 'check', label: 'checks', value: 'every push', accent: true, href: 'https://github.com/FAHTHIZ/oasis/actions' },
+    { id: 'tests', icon: 'flask', label: 'tests', value: '4,500+', accent: true, href: 'https://github.com/FenXtD/oasis/actions/workflows/quality.yml' },
+    { id: 'ci', icon: 'check', label: 'checks', value: 'every push', accent: true, href: 'https://github.com/FenXtD/oasis/actions' },
   ],
   [
     { id: 'node', icon: 'hexagon', label: 'node', value: '≥ 22.19', accent: true, href: 'docs/FIRST-RUN.md' },
@@ -162,11 +162,11 @@ export const BADGE_ROWS = [
     { id: 'sandbox', icon: 'box', label: 'sandbox', value: 'Docker · bubblewrap', href: 'docs/EXECUTION-BACKENDS.md' },
     { id: 'security', icon: 'lock', label: 'security', value: 'policy', href: 'SECURITY.md' },
     { id: 'docs', icon: 'book', label: 'docs', value: 'user guide', href: 'docs/USER-GUIDE.md' },
-    { id: 'stars', icon: 'star', label: 'star', value: 'on GitHub', href: 'https://github.com/FAHTHIZ/oasis/stargazers' },
+    { id: 'stars', icon: 'star', label: 'star', value: 'on GitHub', href: 'https://github.com/FenXtD/oasis/stargazers' },
   ],
   [
     { id: 'prs', icon: 'pr', label: 'pull requests', value: 'welcome', href: 'CONTRIBUTING.md' },
-    { id: 'discussions', icon: 'chat', label: 'community', value: 'Discussions', href: 'https://github.com/FAHTHIZ/oasis/discussions' },
+    { id: 'discussions', icon: 'chat', label: 'community', value: 'Discussions', href: 'https://github.com/FenXtD/oasis/discussions' },
     { id: 'conduct', icon: 'heart', label: 'conduct', value: 'be kind', href: 'CODE_OF_CONDUCT.md' },
   ],
 ];

@@ -23,7 +23,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-export const UPDATE_REPOSITORY = 'FAHTHIZ/oasis';
+export const UPDATE_REPOSITORY = 'FenXtD/oasis';
 export const RELEASE_WORKFLOW = UPDATE_REPOSITORY + '/.github/workflows/release.yml';
 const MAX_TARBALL_BYTES = 200 * 1024 * 1024;
 const MAX_SUMS_BYTES = 1024 * 1024;

@@ -2,8 +2,8 @@
 # Do not edit by hand: the release workflow rewrites this file for each release.
 class OasisCli < Formula
   desc "Open-source, model-agnostic agent runtime for the terminal, browser and editors"
-  homepage "https://github.com/FAHTHIZ/oasis"
-  url "https://github.com/FAHTHIZ/oasis/archive/refs/tags/v0.13.0.tar.gz"
+  homepage "https://github.com/FenXtD/oasis"
+  url "https://github.com/FenXtD/oasis/archive/refs/tags/v0.13.0.tar.gz"
   sha256 "c5cef5599bf1ef5e496de750a720afc8d99c331eedcf6b33bd8ac19040109245"
   license "Apache-2.0"
 

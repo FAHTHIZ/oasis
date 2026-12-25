@@ -82,7 +82,7 @@ const USAGE = createUsageTracker();
 let settingsWarningShown = false;
 
 const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const INSTALL_URL = 'https://github.com/FAHTHIZ/oasis/archive/';
+const INSTALL_URL = 'https://github.com/FenXtD/oasis/archive/';
 
 // "static passed" meant nothing to people; say what was checked.
 function checkKindLabel(check) {
@@ -2026,7 +2026,7 @@ async function printModeRun(root, headless, args, autoApprove, persistence, stat
     if (envKeys.length) throw new Error('No model provider is configured, but ' + envKeys.map((item) => item.name).join(', ') + (envKeys.length > 1 ? ' are' : ' is') + ' set.\n  Run: oasis connect --from-env' + (envKeys.length > 1 ? ' [' + envKeys.map((item) => item.provider).join('|') + ']' : '') + '\n  It finds a model that works with that key and saves it.');
   }
   if (!config.configured && process.env.OASIS_BASE_URL && !isLoopbackUrl(config.baseURL)) throw new Error('OASIS_BASE_URL is set to ' + config.baseURL + ', but no API key was found for it.\n  Set OASIS_API_KEY (or OPENAI_API_KEY / ANTHROPIC_API_KEY for that protocol).\n  A server that needs no key: run oasis connect ' + config.baseURL + ' once; it is then saved as keyless.');
-  if (!config.configured) throw new Error('No model provider is configured.\n  Pick one:\n    oasis connect        paste an API key, model link or local server address\n    oasis setup          guided setup in this terminal (API key, free gateway, or Ollama)\n    oasis setup --auto   detect this computer and any local model server, then configure the best fit\n    oasis web --open     set it up in the browser workspace instead\n    OASIS_PROTOCOL, OASIS_BASE_URL, OASIS_MODEL + API key variable   for CI and scripts\n  Guide: https://github.com/FAHTHIZ/oasis#install');
+  if (!config.configured) throw new Error('No model provider is configured.\n  Pick one:\n    oasis connect        paste an API key, model link or local server address\n    oasis setup          guided setup in this terminal (API key, free gateway, or Ollama)\n    oasis setup --auto   detect this computer and any local model server, then configure the best fit\n    oasis web --open     set it up in the browser workspace instead\n    OASIS_PROTOCOL, OASIS_BASE_URL, OASIS_MODEL + API key variable   for CI and scripts\n  Guide: https://github.com/FenXtD/oasis#install');
   if (SESSION_OPTIONS.channels.length || SESSION_OPTIONS.devChannels.length) stderr.write('[channels] Channels need an interactive session; ignored with -p.\n');
   // CI runners and supervisors stop jobs with SIGTERM. Commands run in their own
   // process group, so without this they would outlive OASIS and the job would
@@ -3631,7 +3631,7 @@ async function main() {
     catch (error) {
       // "Set OASIS_TELEGRAM_BOT_TOKEN …": say where a setting can live so it
       // survives a new terminal, instead of leaving people to guess.
-      if (/^Set OASIS_[A-Z_]+/.test(String(error && error.message))) error.message += '\nSet it in this terminal (export NAME=value), or keep it under "env" in ' + userSettingsPath() + '. Setup steps: https://github.com/FAHTHIZ/oasis/blob/main/docs/GATEWAYS.md';
+      if (/^Set OASIS_[A-Z_]+/.test(String(error && error.message))) error.message += '\nSet it in this terminal (export NAME=value), or keep it under "env" in ' + userSettingsPath() + '. Setup steps: https://github.com/FenXtD/oasis/blob/main/docs/GATEWAYS.md';
       throw error;
     }
     return;

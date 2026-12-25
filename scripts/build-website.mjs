@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = 'https://github.com/FAHTHIZ/oasis';
+const REPO = 'https://github.com/FenXtD/oasis';
 const BLOB = `${REPO}/blob/main/`;
 const TREE = `${REPO}/tree/main/`;
 

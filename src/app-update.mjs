@@ -19,7 +19,7 @@ import { replaceFileDurably } from './atomic-write.mjs';
 import { canonicalVersion } from './version-lineage.mjs';
 const semver = { parse: semverParse, compare: semverCompare };
 
-const UPDATE_REPOSITORY = 'FAHTHIZ/oasis';
+const UPDATE_REPOSITORY = 'FenXtD/oasis';
 export const RELEASES_PAGE = 'https://github.com/' + UPDATE_REPOSITORY + '/releases/latest';
 export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const MAX_ASSET_BYTES = 1024 * 1024 * 1024;

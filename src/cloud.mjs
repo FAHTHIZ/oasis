@@ -18,7 +18,7 @@ export const CLOUD_WORKFLOW = 'oasis-cloud.yml';
 // OASIS's own folder is never handed off or counted as local changes.
 const NOT_OASIS = ['--', '.', ':(exclude).oasis'];
 
-export function cloudWorkflowYaml({ actionRef = 'FAHTHIZ/oasis@main' } = {}) {
+export function cloudWorkflowYaml({ actionRef = 'FenXtD/oasis@main' } = {}) {
   return `# OASIS cloud agents: \`oasis cloud run "TASK"\` starts this workflow.
 # Set the model key once: gh secret set OASIS_API_KEY
 # Optional repository variables: OASIS_PROTOCOL, OASIS_BASE_URL, OASIS_MODEL.

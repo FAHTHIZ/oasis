@@ -8,7 +8,7 @@
 param([switch]$Yes, [switch]$SkipSetup)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'release-resolution.ps1')
-$ApiBase = 'https://api.github.com/repos/FAHTHIZ/oasis'
+$ApiBase = 'https://api.github.com/repos/FenXtD/oasis'
 $ApiHeaders = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'oasis-installer' }
 $ReleaseTag = ''
 $Archive = ''
@@ -112,7 +112,7 @@ if ($SourceCommit) {
         try {
             $gitCommand = Get-Command git -ErrorAction SilentlyContinue
             if (-not $gitCommand) { throw 'Git is not installed; skipping Git transport fallback.' }
-            $gitOutput = & $gitCommand.Source ls-remote --tags 'https://github.com/FAHTHIZ/oasis.git' 'refs/tags/v*' 2>&1
+            $gitOutput = & $gitCommand.Source ls-remote --tags 'https://github.com/FenXtD/oasis.git' 'refs/tags/v*' 2>&1
             if ($LASTEXITCODE -ne 0) { throw ([string]::Join([Environment]::NewLine, @($gitOutput))) }
             $stableTag = Resolve-OasisStableTagFromGitOutput -Output ([string]::Join([Environment]::NewLine, @($gitOutput)))
             $ReleaseTag = [string]$stableTag.Tag
@@ -126,18 +126,18 @@ if ($SourceCommit) {
     if (-not $ReleaseCommit) {
         Write-Host "GitHub API unavailable ($apiFailure); trying the official public release page..."
         try {
-            $releasePage = Invoke-WebRequest -Uri 'https://github.com/FAHTHIZ/oasis/releases/latest' -Headers @{ 'User-Agent' = 'oasis-installer'; Accept = 'text/html' } -TimeoutSec 20 -UseBasicParsing
+            $releasePage = Invoke-WebRequest -Uri 'https://github.com/FenXtD/oasis/releases/latest' -Headers @{ 'User-Agent' = 'oasis-installer'; Accept = 'text/html' } -TimeoutSec 20 -UseBasicParsing
             $pageHtml = [string]$releasePage.Content
     
             $ReleaseTag = Resolve-OasisReleaseTagFromResponse -Response $releasePage
-            $commitMatch = [regex]::Match($pageHtml, 'data-hovercard-type="commit"[^>]*href="https://github\.com/FAHTHIZ/oasis/commit/([0-9a-f]{40})"')
+            $commitMatch = [regex]::Match($pageHtml, 'data-hovercard-type="commit"[^>]*href="https://github\.com/FenXtD/oasis/commit/([0-9a-f]{40})"')
             if ($commitMatch.Success) {
                 $ReleaseCommit = $commitMatch.Groups[1].Value.ToLowerInvariant()
             } else {
                 # The release page may omit commit hovercards. Resolve the immutable
                 # tag target from GitHub's public Atom feed, which does not use REST API quota.
                 $encodedTag = [uri]::EscapeDataString($ReleaseTag)
-                $atomPage = Invoke-WebRequest -Uri "https://github.com/FAHTHIZ/oasis/commits/$encodedTag.atom" -Headers @{ 'User-Agent' = 'oasis-installer'; Accept = 'application/atom+xml' } -TimeoutSec 20 -UseBasicParsing
+                $atomPage = Invoke-WebRequest -Uri "https://github.com/FenXtD/oasis/commits/$encodedTag.atom" -Headers @{ 'User-Agent' = 'oasis-installer'; Accept = 'application/atom+xml' } -TimeoutSec 20 -UseBasicParsing
                 $ReleaseCommit = Resolve-OasisCommitFromAtom -Content ([string]$atomPage.Content)
             }
         } catch {
@@ -146,7 +146,7 @@ if ($SourceCommit) {
         }
     }
 }
-$Archive = "https://github.com/FAHTHIZ/oasis/archive/$ReleaseCommit.tar.gz"
+$Archive = "https://github.com/FenXtD/oasis/archive/$ReleaseCommit.tar.gz"
 if ($SourceCommit) {
     Write-Host "Source commit: $ReleaseCommit"
 } else {

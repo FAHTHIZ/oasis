@@ -56,7 +56,7 @@ node_supported() {
 resolve_latest_release() {
   node --input-type=module -e '
 import { spawnSync } from "node:child_process";
-const apiBase = "https://api.github.com/repos/FAHTHIZ/oasis";
+const apiBase = "https://api.github.com/repos/FenXtD/oasis";
 const apiHeaders = { accept: "application/vnd.github+json", "user-agent": "oasis-installer" };
 async function readJson(url) {
   const response = await fetch(url, { headers: apiHeaders, signal: AbortSignal.timeout(15000) });
@@ -64,7 +64,7 @@ async function readJson(url) {
   return response.json();
 }
 async function resolveFromPublicReleasePage() {
-  const response = await fetch("https://github.com/FAHTHIZ/oasis/releases/latest", {
+  const response = await fetch("https://github.com/FenXtD/oasis/releases/latest", {
     headers: { accept: "text/html", "user-agent": "oasis-installer" },
     signal: AbortSignal.timeout(20000)
   });
@@ -79,7 +79,7 @@ async function resolveFromPublicReleasePage() {
   if (!/^[0-9a-f]{40}$/.test(sha)) {
     // GitHub no longer reliably renders commit hovercards on release pages.
     // The public Atom feed for a tag exposes its first (tag-target) commit SHA.
-    const atomResponse = await fetch("https://github.com/FAHTHIZ/oasis/commits/" + encodeURIComponent(tag) + ".atom", {
+    const atomResponse = await fetch("https://github.com/FenXtD/oasis/commits/" + encodeURIComponent(tag) + ".atom", {
       headers: { accept: "application/atom+xml", "user-agent": "oasis-installer" },
       signal: AbortSignal.timeout(20000)
     });
@@ -102,7 +102,7 @@ function lineageRank(tag) {
 async function resolveFromGitTags() {
   const result = spawnSync("git", [
     "ls-remote", "--tags",
-    "https://github.com/FAHTHIZ/oasis.git",
+    "https://github.com/FenXtD/oasis.git",
     "refs/tags/v*"
   ], {
     encoding: "utf8",
@@ -240,7 +240,7 @@ else
   [ "${#OASIS_COMMIT}" -eq 40 ] || { say "GitHub returned an invalid release commit. Nothing was installed."; exit 1; }
   say "Latest stable release: $OASIS_VERSION ($OASIS_COMMIT)"
 fi
-OASIS_ARCHIVE="https://github.com/FAHTHIZ/oasis/archive/$OASIS_COMMIT.tar.gz"
+OASIS_ARCHIVE="https://github.com/FenXtD/oasis/archive/$OASIS_COMMIT.tar.gz"
 say "Git is optional for this archive-based install."
 say "OASIS will be installed for your user in: $OASIS_PREFIX"
 if ask_yes_no "May I install OASIS $OASIS_VERSION in that folder using npm?"; then
