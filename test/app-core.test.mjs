@@ -179,7 +179,7 @@ test('zip import reads deflate archives and strips the top folder', async () => 
 });
 
 test('repository references parse', () => {
-  assert.deepEqual(parseRepo('https://github.com/FenXtD/oasis.git'), { owner: 'FAHTHIZ', repo: 'oasis', branch: '' });
+  assert.deepEqual(parseRepo('https://github.com/FenXtD/oasis.git'), { owner: 'FenXtD', repo: 'oasis', branch: '' });
   assert.deepEqual(parseRepo('a/b@dev'), { owner: 'a', repo: 'b', branch: 'dev' });
   assert.equal(parseRepo('not a repo'), null);
 });
