@@ -88,7 +88,7 @@ oasis receipt key --new | gh secret set OASIS_RECEIPT_KEY   # prints the key id 
 ```
 
 ```yaml
-- uses: FAHTHIZ/oasis@main
+- uses: FenXtD/oasis@main
   with:
     api_key: ${{ secrets.OASIS_API_KEY }}
     receipt_signing_key: ${{ secrets.OASIS_RECEIPT_KEY }}

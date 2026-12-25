@@ -9,7 +9,7 @@ not need the desktop app, and installing it does not change them.
 
 ## Download
 
-Installers are attached to each [GitHub Release](https://github.com/FAHTHIZ/oasis/releases)
+Installers are attached to each [GitHub Release](https://github.com/FenXtD/oasis/releases)
 together with a `SHA256SUMS` file:
 
 | Platform | File | Install |

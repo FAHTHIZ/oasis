@@ -20,14 +20,14 @@ Integrations (editor extension, Agent Client Protocol, Node.js SDK, GitHub Actio
 Requirements: Node.js 22.19 or newer and Git.
 
 ```sh
-git clone https://github.com/FAHTHIZ/oasis.git
+git clone https://github.com/FenXtD/oasis.git
 cd oasis
 npm install
 npm install --global .
 oasis doctor
 ```
 
-`oasis --help` lists every command. Release tarballs with `SHA256SUMS` are on [GitHub Releases](https://github.com/FAHTHIZ/oasis/releases/latest); see [Downloads and releases](RELEASES.md).
+`oasis --help` lists every command. Release tarballs with `SHA256SUMS` are on [GitHub Releases](https://github.com/FenXtD/oasis/releases/latest); see [Downloads and releases](RELEASES.md).
 
 ## 3. Connect a model provider
 
@@ -37,7 +37,7 @@ OASIS is a runtime, not an inference service. Bring a key or a local model serve
 |---|---|---|
 | OpenRouter | [openrouter.ai/keys](https://openrouter.ai/keys) | One key for hundreds of models. Free models are limited to 20 requests a minute and 50 a day (1,000 a day after buying $10 of credits), per [OpenRouter's limits](https://openrouter.ai/docs/api_reference/limits). |
 | NVIDIA NIM | [build.nvidia.com](https://build.nvidia.com/) | Keys start with `nvapi-`. OpenAI-compatible endpoint `https://integrate.api.nvidia.com/v1`, with a free prototyping tier. |
-| OASIS Route | [First-party self-hosted gateway](https://github.com/FAHTHIZ/OASIS-ROUTE) | Setup choice in the terminal since v0.12.0 (`oasis setup`, also under Advanced provider); runs on `http://localhost:8081/v1` with `OASIS_ROUTE_API_KEY`. The web and desktop app connect through the local OASIS runtime; a browser tab with no runtime behind it cannot reach Route, which sends no cross-origin headers. |
+| OASIS Route | [First-party self-hosted gateway](https://github.com/FenXtD/OASIS-ROUTE) | Setup choice in the terminal since v0.12.0 (`oasis setup`, also under Advanced provider); runs on `http://localhost:8081/v1` with `OASIS_ROUTE_API_KEY`. The web and desktop app connect through the local OASIS runtime; a browser tab with no runtime behind it cannot reach Route, which sends no cross-origin headers. |
 | OmniRoute | [Self-hosted gateway](https://github.com/cheaper-inference/omniroute) | Runs on `http://localhost:20128/v1` and routes one endpoint to many providers. Paste the address. |
 | FreeLLMAPI | [Self-hosted gateway](https://github.com/Azhan787/FreeLLMAPI) | Runs on `http://localhost:3001/v1` and pools provider keys behind one endpoint. |
 | Anthropic, OpenAI, Gemini, Groq, DeepSeek, xAI, Mistral, Hugging Face | The provider's console | Paste the key; the provider is detected from its prefix. |

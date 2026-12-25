@@ -1022,7 +1022,7 @@ function updateCode() {
   const keyVar = p.keyEnv || 'API_KEY';
   let text = '';
   if (codeTab === 'oasis') {
-    const lines = ['# Install once', 'curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh', ''];
+    const lines = ['# Install once', 'curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh | sh', ''];
     if (p.provider) {
       lines.push(`export ${keyVar}=your-key`, '# In the folder you want it to work in:', `oasis --model ${p.provider}:${model} -p ${shellQuote(prompt)}`, '', '# Or interactively:', `oasis --model ${p.provider}:${model}`);
     } else {

@@ -7,7 +7,7 @@ extend it without merging their runtimes or deployment lifecycles:
 | Project | Responsibility | Connection to OASIS |
 | --- | --- | --- |
 | [EXTREMIS](https://github.com/FAHTHIZ/EXTREMIS) | Capability discovery, planning, progressive activation, specialist profiles, tools and verification | Optional MCP server plus an Agent Skills gateway skill |
-| [OASIS Route](https://github.com/FAHTHIZ/OASIS-ROUTE) | Authorized upstream provider connections, spend policy, quota reservations, inference routing and failover | Optional OpenAI-compatible inference endpoint; native terminal provider shipped in OASIS v0.12.0 |
+| [OASIS Route](https://github.com/FenXtD/OASIS-ROUTE) | Authorized upstream provider connections, spend policy, quota reservations, inference routing and failover | Optional OpenAI-compatible inference endpoint; native terminal provider shipped in OASIS v0.12.0 |
 
 Both projects are separately versioned and deployed. Neither is required to
 run OASIS, and neither replaces the OASIS agent runtime.
@@ -68,13 +68,13 @@ model and [EXTREMIS security notes](https://github.com/FAHTHIZ/EXTREMIS/blob/mai
 
 ## OASIS Route: inference routing
 
-[OASIS Route](https://github.com/FAHTHIZ/OASIS-ROUTE) is the first-party,
+[OASIS Route](https://github.com/FenXtD/OASIS-ROUTE) is the first-party,
 self-hosted inference gateway. It manages provider connections, eligibility
 and spend policy, quota reservations, model selection and failover. It does
 not execute OASIS tasks or tools; OASIS remains the agent runtime.
 
 The native terminal `oasis-route` provider and setup choice shipped in
-[OASIS v0.12.0](https://github.com/FAHTHIZ/oasis/releases/tag/v0.12.0).
+[OASIS v0.12.0](https://github.com/FenXtD/oasis/releases/tag/v0.12.0).
 Use **OASIS Route** in `oasis setup`, or connect using the standard
 OpenAI-compatible endpoint.
 
@@ -107,7 +107,7 @@ configure `OASIS_PROVIDER_OASIS_ROUTE_BASE_URL` as described in
 [Configuration](CONFIGURATION.md#oasis-route-gateway). Keep a local development
 instance bound to loopback. For production, configure PostgreSQL, the master
 key and API-key pepper, HTTPS and a protected reverse proxy; follow Route's
-[deployment guide](https://github.com/FAHTHIZ/OASIS-ROUTE/blob/main/docs/DEPLOYMENT.md).
+[deployment guide](https://github.com/FenXtD/OASIS-ROUTE/blob/main/docs/DEPLOYMENT.md).
 
 ### Spend-policy boundary
 

@@ -328,7 +328,7 @@ jobs:
           test -s SHA256SUMS
       - name: Attest SLSA build provenance for every release asset
         # Signed with a short-lived Sigstore certificate bound to this
-        # workflow run; check with `gh attestation verify FILE -R FAHTHIZ/oasis`.
+        # workflow run; check with `gh attestation verify FILE -R FenXtD/oasis`.
         if: steps.release-version.outputs.publish == 'true'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:

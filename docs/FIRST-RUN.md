@@ -14,7 +14,7 @@ This guide takes you from a fresh checkout to a reviewed, verified coding task. 
 
 Requirements: Node.js 22.19 or newer and Git.
 
-    git clone https://github.com/FAHTHIZ/oasis.git
+    git clone https://github.com/FenXtD/oasis.git
     cd oasis
     npm install
     npm install --global .

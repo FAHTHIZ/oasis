@@ -71,7 +71,7 @@ Tasks run on the server, not in the tab. Reloading, closing the tab or losing th
 Requirements: Node.js 22.19 or newer and Git.
 
 ```sh
-git clone https://github.com/FAHTHIZ/oasis.git
+git clone https://github.com/FenXtD/oasis.git
 cd oasis
 npm install
 npm install --global .
@@ -88,7 +88,7 @@ Android users can run the CLI on-device in Termux, but this path is experimental
 
 ## Downloads
 
-Release tarballs and `SHA256SUMS` are on [GitHub Releases](https://github.com/FAHTHIZ/oasis/releases/latest). See [Downloads and releases](RELEASES.md).
+Release tarballs and `SHA256SUMS` are on [GitHub Releases](https://github.com/FenXtD/oasis/releases/latest). See [Downloads and releases](RELEASES.md).
 
 ## Editor, ACP and SDK integrations
 

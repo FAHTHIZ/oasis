@@ -2,18 +2,18 @@
 
 OASIS ships as the `oasis` command, which runs the terminal agent and serves the web workspace (`oasis web`), and as an optional [desktop app](DESKTOP.md) built from the same runtime. Any modern browser on any device is also an interface; there is no separate mobile app.
 
-Releases are published on [GitHub Releases](https://github.com/FAHTHIZ/oasis/releases). Each release carries the npm tarball (`oasis-oss-<version>.tgz`), the desktop installers (Windows `.exe`, macOS `.dmg`, Linux `.AppImage` and `.deb`) a CycloneDX SBOM (`oasis-oss-<version>.cdx.json`) and a `SHA256SUMS` file covering all of them. Every asset also has a signed [SLSA build provenance](https://slsa.dev/spec/v1.0/provenance) attestation, and the tarball has a signed SBOM attestation.
+Releases are published on [GitHub Releases](https://github.com/FenXtD/oasis/releases). Each release carries the npm tarball (`oasis-oss-<version>.tgz`), the desktop installers (Windows `.exe`, macOS `.dmg`, Linux `.AppImage` and `.deb`) a CycloneDX SBOM (`oasis-oss-<version>.cdx.json`) and a `SHA256SUMS` file covering all of them. Every asset also has a signed [SLSA build provenance](https://slsa.dev/spec/v1.0/provenance) attestation, and the tarball has a signed SBOM attestation.
 
 ## Install
 
 | Platform | Command |
 | --- | --- |
-| macOS, Linux | `curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh \| sh` |
-| Windows (PowerShell) | `irm https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.ps1 \| iex` |
-| Android (Termux, experimental) | [Termux quick start](ANDROID-TERMUX.md) · `curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh \| sh` |
-| Homebrew | `brew tap fahthiz/oasis https://github.com/FAHTHIZ/oasis && brew install fahthiz/oasis/oasis-cli` |
+| macOS, Linux | `curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh \| sh` |
+| Windows (PowerShell) | `irm https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.ps1 \| iex` |
+| Android (Termux, experimental) | [Termux quick start](ANDROID-TERMUX.md) · `curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh \| sh` |
+| Homebrew | `brew tap fenxtd/oasis https://github.com/FenXtD/oasis && brew install fenxtd/oasis/oasis-cli` |
 | Release tarball | `npm install --global ./oasis-oss-<version>.tgz` |
-| From source | `git clone https://github.com/FAHTHIZ/oasis.git && cd oasis && npm install && npm install --global .` |
+| From source | `git clone https://github.com/FenXtD/oasis.git && cd oasis && npm install && npm install --global .` |
 
 The release installers and Homebrew require Node.js 22.19 or newer. Git is required for the from-source checkout, but not for the release installers or Homebrew; the POSIX installer may use Git as a fallback when GitHub's release APIs are unavailable. Termux on Android is experimental; see [Android / Termux](ANDROID-TERMUX.md).
 
@@ -38,11 +38,11 @@ Only install files attached to a GitHub Release. Temporary GitHub Actions artifa
 A checksum shows that a file matches `SHA256SUMS`. It does not show where either came from. The attestations do: each one is an [in-toto statement](https://github.com/in-toto/attestation) signed with a short-lived [Sigstore](https://www.sigstore.dev/) certificate bound to the release workflow run, naming the commit, the workflow file and the runner that built the file. With the [GitHub CLI](https://cli.github.com/):
 
 ```sh
-gh attestation verify oasis-oss-<version>.tgz -R FAHTHIZ/oasis
-gh attestation verify oasis-oss-<version>.tgz -R FAHTHIZ/oasis --predicate-type https://cyclonedx.org/bom
+gh attestation verify oasis-oss-<version>.tgz -R FenXtD/oasis
+gh attestation verify oasis-oss-<version>.tgz -R FenXtD/oasis --predicate-type https://cyclonedx.org/bom
 ```
 
-The first checks the build provenance, the second the SBOM attestation. Add `--signer-workflow FAHTHIZ/oasis/.github/workflows/release.yml` to refuse a file attested by any other workflow. Files from releases published before attestations were added have none; for those, only the checksum applies.
+The first checks the build provenance, the second the SBOM attestation. Add `--signer-workflow FenXtD/oasis/.github/workflows/release.yml` to refuse a file attested by any other workflow. Files from releases published before attestations were added have none; for those, only the checksum applies.
 
 ### SBOM
 

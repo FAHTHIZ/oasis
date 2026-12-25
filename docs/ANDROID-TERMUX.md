@@ -9,7 +9,7 @@ Open Termux and run:
 ```sh
 pkg update
 pkg install curl
-curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh | sh
 ```
 
 The installer checks for Node.js 22.19 or newer. When it detects Termux and Node.js is missing or too old, it offers to run `pkg install nodejs`; it does not install the package without your approval. OASIS is installed under your Termux home directory, not system-wide, and the installer finishes with `oasis doctor` and first-run model setup.
@@ -42,7 +42,7 @@ Git is **not required to install the released CLI** this way. It is recommended 
 For a checkout of the OASIS source repository, run this from its root:
 
 ```sh
-git clone https://github.com/FAHTHIZ/oasis.git
+git clone https://github.com/FenXtD/oasis.git
 cd oasis
 sh scripts/termux-smoke.sh
 ```

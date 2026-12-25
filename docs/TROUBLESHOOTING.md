@@ -85,7 +85,7 @@ it. Deleting it removes saved keys, settings and sessions.
 
 ## Reporting a bug
 
-Use the [bug report form](https://github.com/FAHTHIZ/oasis/issues/new?template=bug_report.yml)
+Use the [bug report form](https://github.com/FenXtD/oasis/issues/new?template=bug_report.yml)
 with the OASIS version (`oasis --version`), operating system, steps and the exact
 error. Remove API keys, tokens and private paths from logs first. Security issues go
 to [SECURITY.md](../SECURITY.md), not a public issue.
