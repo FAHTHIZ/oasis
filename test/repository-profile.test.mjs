@@ -35,8 +35,8 @@ test('issue-template contact links point to live support, releases and private s
   assert.ok(config.includes('https://github.com/FenXtD/oasis/security/advisories/new'));
   assert.ok(config.includes('https://github.com/FenXtD/oasis/discussions'));
   assert.ok(config.includes('https://github.com/FenXtD/oasis/releases'));
-  assert.ok(config.includes('https://fahthiz.github.io/oasis/'));
-  assert.ok(!config.includes('https://fahthiz.github.io/oasis/app/'), 'Issue templates must not link to the retired standalone browser app.');
+  assert.ok(config.includes('https://fenxtd.github.io/oasis/'));
+  assert.ok(!config.includes('https://fenxtd.github.io/oasis/app/'), 'Issue templates must not link to the retired standalone browser app.');
   assert.ok(!config.includes('docs/USER_GUIDE.md'));
 });
 
