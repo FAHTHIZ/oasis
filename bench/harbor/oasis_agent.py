@@ -36,8 +36,8 @@ OASIS's own protocols:
     local/…       any OpenAI-compatible server     OASIS_BASE_URL (+ OASIS_LOCAL_API_KEY)
 
 OASIS_BASE_URL / OASIS_PROTOCOL / OASIS_API_KEY on the host override the
-mapping. Install source: OASIS_INSTALL_SPEC (default github:FAHTHIZ/oasis, or
-github:FAHTHIZ/oasis#<ref> with --agent-kwarg version=<ref>).
+mapping. Install source: OASIS_INSTALL_SPEC (default github:FenXtD/oasis, or
+github:FenXtD/oasis#<ref> with --agent-kwarg version=<ref>).
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ PROVIDERS: dict[str, tuple[str, str | None, tuple[str, ...]]] = {
     "local": ("openai-compatible", None, ()),
 }
 
-DEFAULT_INSTALL_SPEC = "github:FAHTHIZ/oasis"
+DEFAULT_INSTALL_SPEC = "github:FenXtD/oasis"
 RESULT_PATH = "/logs/agent/oasis-result.json"
 LOG_PATH = "/logs/agent/oasis.txt"
 
@@ -158,7 +158,7 @@ def parse_result(text: str) -> dict[str, Any] | None:
 
 
 class Oasis(BaseInstalledAgent):
-    """OASIS (https://github.com/FAHTHIZ/oasis) running headless in the task container."""
+    """OASIS (https://github.com/FenXtD/oasis) running headless in the task container."""
 
     DEFAULT_SETUP_TIMEOUT_SEC = 600.0
 

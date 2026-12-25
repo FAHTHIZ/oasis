@@ -109,7 +109,7 @@ worktrees to keep their changes apart. See [Subagents](SUBAGENTS.md).
 
 ### How do I report a bug or a security issue?
 
-Bugs: the [bug report form](https://github.com/FAHTHIZ/oasis/issues/new?template=bug_report.yml).
+Bugs: the [bug report form](https://github.com/FenXtD/oasis/issues/new?template=bug_report.yml).
 Security issues: follow the [security policy](../SECURITY.md); do not open a
 public issue.
 

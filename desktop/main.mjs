@@ -195,8 +195,8 @@ function installMenu() {
       ...(!app.isPackaged ? [{ type: 'separator' }, { role: 'toggleDevTools' }] : [])
     ]},
     { label: 'Help', submenu: [
-      { label: 'OASIS documentation', click: () => { void shell.openExternal('https://github.com/FAHTHIZ/oasis#readme'); } },
-      { label: 'Report a problem', click: () => { void shell.openExternal('https://github.com/FAHTHIZ/oasis/issues'); } },
+      { label: 'OASIS documentation', click: () => { void shell.openExternal('https://github.com/FenXtD/oasis#readme'); } },
+      { label: 'Report a problem', click: () => { void shell.openExternal('https://github.com/FenXtD/oasis/issues'); } },
       { type: 'separator' },
       { label: 'Check for updates…', click: () => { if (updater) void updater.check({ manual: true }); } },
       { label: 'About OASIS ' + app.getVersion(), enabled: false }

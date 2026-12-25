@@ -127,7 +127,7 @@ OASIS_BASE_URL=http://127.0.0.1:4000/v1 OASIS_API_KEY=sk-litellm-key oasis
 
 ### OASIS Route gateway
 
-[OASIS Route](https://github.com/FAHTHIZ/OASIS-ROUTE) is the first-party,
+[OASIS Route](https://github.com/FenXtD/OASIS-ROUTE) is the first-party,
 self-hosted inference gateway for OASIS. It keeps provider credentials in its
 own encrypted vault and exposes one OpenAI-compatible endpoint with model
 selection, quota-aware eligibility, spend policy and failover. It is a separate

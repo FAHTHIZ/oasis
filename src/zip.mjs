@@ -169,7 +169,7 @@ async function fetchPinnedArchiveBytes(parsed, addresses, maxBytes, signal) {
     signal,
     timeoutMs: 60000,
     timeoutMessage: '--plugin-url download timed out.',
-    headers: { 'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FAHTHIZ/oasis)', accept: 'application/zip, application/octet-stream, */*;q=0.1' }
+    headers: { 'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FenXtD/oasis)', accept: 'application/zip, application/octet-stream, */*;q=0.1' }
   });
   if (response.status >= 300 && response.status < 400) return { status: response.status, location: response.headers.get('location') };
   if (response.status < 200 || response.status >= 300) return { status: response.status, location: null };

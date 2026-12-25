@@ -5904,7 +5904,7 @@ function setupUpdates() {
   });
   $('updateNotes').addEventListener('click', () => {
     const state = updateState;
-    const url = (state && state.latest && state.latest.url) || (state && state.releasesPage) || 'https://github.com/FAHTHIZ/oasis/releases/latest';
+    const url = (state && state.latest && state.latest.url) || (state && state.releasesPage) || 'https://github.com/FenXtD/oasis/releases/latest';
     if (/^https:\/\/github\.com\//.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
   });
   $('updateLater').addEventListener('click', () => {

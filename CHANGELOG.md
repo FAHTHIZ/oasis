@@ -1,6 +1,6 @@
 # Changelog
 
-User-facing change history grouped by package version. Releases published as 1.0.0 through 1.8.0 carry their 0.x numbers here, with the old number in brackets; see [Version numbers](docs/RELEASES.md#version-numbers). A version heading does not imply that a GitHub Release or downloadable assets have been published; check the [Releases page](https://github.com/FAHTHIZ/oasis/releases) for current availability.
+User-facing change history grouped by package version. Releases published as 1.0.0 through 1.8.0 carry their 0.x numbers here, with the old number in brackets; see [Version numbers](docs/RELEASES.md#version-numbers). A version heading does not imply that a GitHub Release or downloadable assets have been published; check the [Releases page](https://github.com/FenXtD/oasis/releases) for current availability.
 
 ## Unreleased
 

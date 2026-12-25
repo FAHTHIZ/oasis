@@ -6,7 +6,7 @@ OASIS can read and modify project files, run commands and connect to model provi
 
 Please do not disclose vulnerabilities in public issues, discussions or pull requests.
 
-Use [GitHub's private vulnerability reporting form](https://github.com/FAHTHIZ/oasis/security/advisories/new) to send a report privately. Include the affected version or commit, the impact, reproducible steps and any relevant sanitized logs. Do not attach credentials, private keys or private project data.
+Use [GitHub's private vulnerability reporting form](https://github.com/FenXtD/oasis/security/advisories/new) to send a report privately. Include the affected version or commit, the impact, reproducible steps and any relevant sanitized logs. Do not attach credentials, private keys or private project data.
 
 If private vulnerability reporting is unavailable, contact the repository maintainer privately through GitHub before publishing details. Please allow time for investigation and a coordinated fix; no response-time guarantee is made in this policy.
 

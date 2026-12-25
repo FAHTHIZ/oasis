@@ -66,7 +66,7 @@ async function requestPublicUrl(url, addresses, signal, env = process.env) {
     timeoutMs: 15000,
     timeoutMessage: 'Public URL request timed out.',
     headers: {
-      'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FAHTHIZ/oasis)',
+      'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FenXtD/oasis)',
       accept: 'text/plain,text/html,application/json,text/markdown,*/*;q=0.2'
     }
   });

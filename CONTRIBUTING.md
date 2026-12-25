@@ -5,7 +5,7 @@ Thanks for helping improve OASIS. Bug fixes, focused feature work, documentation
 ## Before you start
 
 - Read the [README](README.md) to understand the interfaces and their execution boundaries.
-- Search [existing issues](https://github.com/FAHTHIZ/oasis/issues) and [discussions](https://github.com/FAHTHIZ/oasis/discussions) before opening a new topic.
+- Search [existing issues](https://github.com/FenXtD/oasis/issues) and [discussions](https://github.com/FenXtD/oasis/discussions) before opening a new topic.
 - For substantial changes, open a discussion or issue first so the design and scope can be agreed before implementation.
 - Never include API keys, access tokens, private project data or other credentials in an issue, test fixture or pull request.
 
@@ -14,7 +14,7 @@ Thanks for helping improve OASIS. Bug fixes, focused feature work, documentation
 Requirements: Node.js 22.19 or newer and Git.
 
 ```sh
-git clone https://github.com/FAHTHIZ/oasis.git
+git clone https://github.com/FenXtD/oasis.git
 cd oasis
 npm install
 ```

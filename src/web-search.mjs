@@ -133,7 +133,7 @@ export function keylessFallbackEnabled(env = process.env) {
 async function searchBing(query, limit, allowed, blocked, fetchImpl) {
   const response = await request('https://www.bing.com/search?q=' + encodeURIComponent(providerQuery(query, allowed)) + '&setlang=en', {
     headers: {
-      'user-agent': 'Mozilla/5.0 (compatible; OasisOSS/' + oasisVersion() + '; +https://github.com/FAHTHIZ/oasis)',
+      'user-agent': 'Mozilla/5.0 (compatible; OasisOSS/' + oasisVersion() + '; +https://github.com/FenXtD/oasis)',
       accept: 'text/html'
     }
   }, fetchImpl);
@@ -290,7 +290,7 @@ async function searchDuckDuckGo(query, limit, allowed, blocked, fetchImpl, env =
   try {
     response = await request('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(effectiveQuery), {
       headers: {
-        'user-agent': 'Mozilla/5.0 (compatible; OasisOSS/' + oasisVersion() + '; +https://github.com/FAHTHIZ/oasis)',
+        'user-agent': 'Mozilla/5.0 (compatible; OasisOSS/' + oasisVersion() + '; +https://github.com/FenXtD/oasis)',
         accept: 'text/html'
       }
     }, fetchImpl);

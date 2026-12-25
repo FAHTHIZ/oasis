@@ -1166,8 +1166,8 @@ export async function runBuiltinCommand(name, argument, state) {
       const { fileURLToPath } = await import('node:url');
       const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
       const log = await runGitTool('git_log', appRoot, { limit: Number.parseInt(argument, 10) || 15 }, { env }).catch(() => null);
-      if (!log || !log.ok || !log.commits.length) return { output: 'Release notes: https://github.com/FAHTHIZ/oasis/commits/main (this install has no Git history). Update with oasis update.' };
-      return { output: ['Recent OASIS changes:', ...log.commits.map((c) => '  ' + c.date + '  ' + c.subject), 'Full history: https://github.com/FAHTHIZ/oasis/commits/main'].join('\n') };
+      if (!log || !log.ok || !log.commits.length) return { output: 'Release notes: https://github.com/FenXtD/oasis/commits/main (this install has no Git history). Update with oasis update.' };
+      return { output: ['Recent OASIS changes:', ...log.commits.map((c) => '  ' + c.date + '  ' + c.subject), 'Full history: https://github.com/FenXtD/oasis/commits/main'].join('\n') };
     }
     case 'goal': {
       const stopWords = ['clear', 'stop', 'off', 'reset', 'none', 'cancel'];
@@ -1318,7 +1318,7 @@ export async function runBuiltinCommand(name, argument, state) {
       const { readFile } = await import('node:fs/promises');
       const os = await import('node:os');
       const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-      const repo = String(pkg.repository && pkg.repository.url || pkg.repository || 'https://github.com/FAHTHIZ/oasis').replace(/^git\+/, '').replace(/\.git$/, '');
+      const repo = String(pkg.repository && pkg.repository.url || pkg.repository || 'https://github.com/FenXtD/oasis').replace(/^git\+/, '').replace(/\.git$/, '');
       const withTranscript = /(^|\s)--with-transcript\b/.test(argument);
       const report = argument.replace(/(^|\s)--with-transcript\b/, '').trim();
       const config = session && session.config || {};
