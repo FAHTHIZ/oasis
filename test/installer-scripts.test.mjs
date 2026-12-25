@@ -24,7 +24,7 @@ test('installer CI pins the exact source commit without changing public stable-r
 test('installers resolve the latest stable versioned Git tag to an immutable commit SHA', async () => {
   const [shell, powershell] = await Promise.all([read('scripts/install.sh'), read('scripts/install.ps1')]);
   for (const script of [shell, powershell]) {
-    assert.match(script, /api\.github\.com\/repos\/FAHTHIZ\/oasis/);
+    assert.match(script, /api\.github\.com\/repos\/FenXtD\/oasis/);
     assert.match(script, /releases\/latest/);
     assert.match(script, /tags\?per_page=100/);
     assert.match(script, /ls-remote/);

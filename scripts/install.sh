@@ -74,7 +74,7 @@ async function resolveFromPublicReleasePage() {
   if (!tagMatch) throw new Error("GitHub did not redirect to a stable versioned release page.");
   const tag = decodeURIComponent(tagMatch[1]);
   const html = await response.text();
-  const commitMatch = html.match(/data-hovercard-type="commit"[^>]*href="https:\/\/github\.com\/FAHTHIZ\/oasis\/commit\/([0-9a-f]{40})"/i);
+  const commitMatch = html.match(/data-hovercard-type="commit"[^>]*href="https:\/\/github\.com\/FenXtD\/oasis\/commit\/([0-9a-f]{40})"/i);
   let sha = String(commitMatch && commitMatch[1] || "").toLowerCase();
   if (!/^[0-9a-f]{40}$/.test(sha)) {
     // GitHub no longer reliably renders commit hovercards on release pages.
