@@ -1,8 +1,8 @@
 const ownerRepo = process.env.GITHUB_REPOSITORY;
 const token = process.env.OASIS_REPO_ADMIN_TOKEN;
 
-if (!ownerRepo || ownerRepo.toLowerCase() !== 'fahthiz/oasis') {
-  throw new Error('Refusing to edit repository metadata outside FAHTHIZ/oasis.');
+if (!ownerRepo || ownerRepo.toLowerCase() !== 'fenxtd/oasis') {
+  throw new Error('Refusing to edit repository metadata outside FenXtD/oasis.');
 }
 if (!token) {
   throw new Error('OASIS_REPO_ADMIN_TOKEN is not set. It must have permission to edit repository metadata.');
@@ -11,7 +11,7 @@ if (!token) {
 const description = 'Open-source, model-agnostic agent platform and runtime for software, research, analysis, writing, automation and computer use.';
 const topics = ["a2a","agent-platform","agent-runtime","agent-skills","agentic-workflows","ai-agents","automation","browser-automation","cli","computer-use","general-purpose-agent","llm","mcp","model-agnostic","model-context-protocol","multi-agent","ollama","open-source","research-agent","self-hosted"];
 
-const response = await fetch('https://api.github.com/repos/FAHTHIZ/oasis', {
+const response = await fetch('https://api.github.com/repos/FenXtD/oasis', {
   method: 'PATCH',
   headers: {
     accept: 'application/vnd.github+json',
