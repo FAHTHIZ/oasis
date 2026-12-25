@@ -28,7 +28,7 @@ test('README describes the two interfaces, honest limits and verifiable download
     'Support',
     'Apache License 2.0'
   ]) assert.ok(readme.includes(phrase), phrase);
-  assert.ok(readme.includes('https://github.com/FAHTHIZ/oasis/releases'));
+  assert.ok(readme.includes('https://github.com/FenXtD/oasis/releases'));
   assert.ok(!readme.includes('oasis/app/'));
   assert.ok(readme.includes('https://fahthiz.github.io/oasis/'), 'README links the website and its keyless playground');
   assert.ok(!/npm install -g oasis-oss|npx oasis-oss/.test(readme), 'oasis-oss is not published on npm');
