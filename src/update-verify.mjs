@@ -33,7 +33,7 @@ export function releaseTarballAssets(release, tag) {
   const version = String(tag || '').replace(/^v/, '');
   const assets = Array.isArray(release && release.assets) ? release.assets : [];
   const url = (asset) => String(asset && asset.browser_download_url || '');
-  const trusted = (asset) => /^https:\/\/github\.com\/FAHTHIZ\/oasis\/releases\/download\//i.test(url(asset));
+  const trusted = (asset) => /^https:\/\/github\.com\/FenXtD\/oasis\/releases\/download\//i.test(url(asset));
   const tarball = assets.find((asset) => asset && asset.name === 'oasis-oss-' + version + '.tgz' && trusted(asset));
   const sums = assets.find((asset) => asset && asset.name === 'SHA256SUMS' && trusted(asset));
   return tarball && sums ? { tarball: { name: tarball.name, url: url(tarball) }, sums: { name: sums.name, url: url(sums) } } : null;

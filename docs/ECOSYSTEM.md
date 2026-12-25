@@ -6,7 +6,7 @@ extend it without merging their runtimes or deployment lifecycles:
 
 | Project | Responsibility | Connection to OASIS |
 | --- | --- | --- |
-| [EXTREMIS](https://github.com/FAHTHIZ/EXTREMIS) | Capability discovery, planning, progressive activation, specialist profiles, tools and verification | Optional MCP server plus an Agent Skills gateway skill |
+| [EXTREMIS](https://github.com/FenXtD/EXTREMIS) | Capability discovery, planning, progressive activation, specialist profiles, tools and verification | Optional MCP server plus an Agent Skills gateway skill |
 | [OASIS Route](https://github.com/FenXtD/OASIS-ROUTE) | Authorized upstream provider connections, spend policy, quota reservations, inference routing and failover | Optional OpenAI-compatible inference endpoint; native terminal provider shipped in OASIS v0.12.0 |
 
 Both projects are separately versioned and deployed. Neither is required to
@@ -14,7 +14,7 @@ run OASIS, and neither replaces the OASIS agent runtime.
 
 ## EXTREMIS: capability discovery and activation
 
-[EXTREMIS](https://github.com/FAHTHIZ/EXTREMIS) is a capability layer and skill
+[EXTREMIS](https://github.com/FenXtD/EXTREMIS) is a capability layer and skill
 finder for agent hosts. Its current catalogue includes:
 
 - 64 Agent Skills and 6 multi-step workflows across 16 domains.
@@ -37,8 +37,8 @@ through its separate MCP process and applies its own tool-runner permissions.
 From the project directory where you want to use it:
 
 ```sh
-oasis mcp add extremis -- npx -y github:FAHTHIZ/EXTREMIS mcp
-npx skills add FAHTHIZ/EXTREMIS
+oasis mcp add extremis -- npx -y github:FenXtD/EXTREMIS mcp
+npx skills add FenXtD/EXTREMIS
 ```
 
 The first command registers EXTREMIS's MCP gateway. The second installs its
@@ -55,7 +55,7 @@ oasis skills list
 ```
 
 Start a fresh OASIS session after adding the server and skill. See the
-[EXTREMIS README](https://github.com/FAHTHIZ/EXTREMIS#readme) for its CLI,
+[EXTREMIS README](https://github.com/FenXtD/EXTREMIS#readme) for its CLI,
 JavaScript and Python integrations, capability catalogue and full configuration.
 
 **Execution boundary.** OASIS runs MCP servers as ordinary processes outside
@@ -64,7 +64,7 @@ scanner, but those are not an operating-system sandbox or proof that arbitrary
 third-party skills are safe. Review the project and its capabilities before
 enabling them, and use OASIS's sandbox or a separate environment for untrusted
 code. See [Extending OASIS](EXTENDING.md#mcp-servers) for OASIS's MCP trust
-model and [EXTREMIS security notes](https://github.com/FAHTHIZ/EXTREMIS/blob/main/docs/security.md).
+model and [EXTREMIS security notes](https://github.com/FenXtD/EXTREMIS/blob/main/docs/security.md).
 
 ## OASIS Route: inference routing
 
