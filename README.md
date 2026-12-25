@@ -155,7 +155,7 @@ curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.s
 | --- | --- |
 | Windows (PowerShell) | `irm https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.ps1 \| iex` |
 | Android (Termux, experimental) | [Termux quick start](docs/ANDROID-TERMUX.md) · `curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh \| sh` |
-| Homebrew | `brew tap fahthiz/oasis https://github.com/FenXtD/oasis && brew install fahthiz/oasis/oasis-cli` |
+| Homebrew | `brew tap FenXtD/oasis https://github.com/FenXtD/oasis && brew install FenXtD/oasis/oasis-cli` |
 | From source | `git clone https://github.com/FenXtD/oasis.git && cd oasis && npm install && npm install --global .` |
 | Desktop app | Installers for Windows, macOS and Linux on [GitHub Releases](https://github.com/FenXtD/oasis/releases) (not yet code-signed, see [Desktop](docs/DESKTOP.md)) |
 
@@ -508,8 +508,8 @@ Every animation in this README is a plain SVG built by `scripts/readme-art.mjs`,
 <p align="center">
   <a href="https://star-history.com/#FenXtD/oasis&Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fahthiz/oasis&type=Date&theme=dark">
-      <img alt="Star history of FenXtD/oasis" src="https://api.star-history.com/svg?repos=fahthiz/oasis&type=Date" width="80%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=FenXtD/oasis&type=Date&theme=dark">
+      <img alt="Star history of FenXtD/oasis" src="https://api.star-history.com/svg?repos=FenXtD/oasis&type=Date" width="80%">
     </picture>
   </a>
 </p>
