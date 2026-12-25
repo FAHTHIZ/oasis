@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/FAHTHIZ/oasis.git"
+    "url": "https://github.com/FenXtD/oasis.git"
   },
   "engines": {
     "vscode": "^1.85.0"
