@@ -84,7 +84,7 @@ This is a design direction, not a claim that the animation exists in the current
 ## Repository presentation
 
 - The GitHub repository and Releases page are the canonical project home.
-- The browser workspace is served locally by the OASIS runtime. The public website at https://fahthiz.github.io/oasis/ is built from these docs by `scripts/build-website.mjs`; its playground calls the endpoint the visitor picks straight from the browser, and no hosted OASIS service sits in between.
+- The browser workspace is served locally by the OASIS runtime. The public website at https://fenxtd.github.io/oasis/ is built from these docs by `scripts/build-website.mjs`; its playground calls the endpoint the visitor picks straight from the browser, and no hosted OASIS service sits in between.
 - Keep the README opening screen focused on the OASIS identity, one clear product description, useful badges and direct paths to install or learn more.
 - Use real application screenshots for interface claims. Label conceptual artwork as brand artwork, not as a product screenshot.
 - Keep badges factual and limited to checks, releases and licensing.

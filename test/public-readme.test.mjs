@@ -30,7 +30,7 @@ test('README describes the two interfaces, honest limits and verifiable download
   ]) assert.ok(readme.includes(phrase), phrase);
   assert.ok(readme.includes('https://github.com/FenXtD/oasis/releases'));
   assert.ok(!readme.includes('oasis/app/'));
-  assert.ok(readme.includes('https://fahthiz.github.io/oasis/'), 'README links the website and its keyless playground');
+  assert.ok(readme.includes('https://fenxtd.github.io/oasis/'), 'README links the website and its keyless playground');
   assert.ok(!/npm install -g oasis-oss|npx oasis-oss/.test(readme), 'oasis-oss is not published on npm');
   assert.ok(!/youtube\.com|demo[- ]video/i.test(readme), 'README should use repository-owned demo assets, not external demo-video hosting.');
   assert.ok(readme.includes('assets/demo/oasis-real-model-demo.mp4'));

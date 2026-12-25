@@ -14,7 +14,7 @@ $ps7 = [pscustomobject]@{
     Content = ''
     BaseResponse = [pscustomobject]@{
         RequestMessage = [pscustomobject]@{
-            RequestUri = [uri]'https://github.com/FAHTHIZ/oasis/releases/tag/v9.8.7'
+            RequestUri = [uri]'https://github.com/FenXtD/oasis/releases/tag/v9.8.7'
         }
         ResponseUri = $null
     }
@@ -26,20 +26,20 @@ $ps51 = [pscustomobject]@{
     Content = ''
     BaseResponse = [pscustomobject]@{
         RequestMessage = $null
-        ResponseUri = [uri]'https://github.com/FAHTHIZ/oasis/releases/tag/v8.7.6'
+        ResponseUri = [uri]'https://github.com/FenXtD/oasis/releases/tag/v8.7.6'
     }
 }
 Assert-Equal 'v8.7.6' (Resolve-OasisReleaseTagFromResponse -Response $ps51) 'Windows PowerShell 5.1 redirect target'
 
 # HTML page fallback supports absolute and relative release links.
 $absoluteLink = [pscustomobject]@{
-    Content = '<a href="https://github.com/FAHTHIZ/oasis/releases/tag/v7.6.5">release</a>'
+    Content = '<a href="https://github.com/FenXtD/oasis/releases/tag/v7.6.5">release</a>'
     BaseResponse = $null
 }
 Assert-Equal 'v7.6.5' (Resolve-OasisReleaseTagFromResponse -Response $absoluteLink) 'absolute release link'
 
 $relativeLink = [pscustomobject]@{
-    Content = '<a href="/FAHTHIZ/oasis/releases/tag/v6.5.4">release</a>'
+    Content = '<a href="/FenXtD/oasis/releases/tag/v6.5.4">release</a>'
     BaseResponse = $null
 }
 Assert-Equal 'v6.5.4' (Resolve-OasisReleaseTagFromResponse -Response $relativeLink) 'relative release link'

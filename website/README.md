@@ -1,6 +1,6 @@
 # OASIS website
 
-Source for <https://fahthiz.github.io/oasis/>. `scripts/build-website.mjs` turns
+Source for <https://fenxtd.github.io/oasis/>. `scripts/build-website.mjs` turns
 these pages, the Markdown guides in `docs/`, `CHANGELOG.md` and the architecture
 tables into a static site in `website/dist/` (ignored by git).
 

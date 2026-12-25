@@ -20,10 +20,10 @@ test('approval rules read as plain words on the Always allow button', () => {
 
 test('indented approval lines form one code block, so JSON arguments are not split per line', async () => {
   const { approvalParts } = await import('../app/core/approval-rule.mjs');
-  const prompt = 'OASIS wants to use the "read_wiki_contents" tool from the "deepwiki" MCP server with:\n  {\n    "repoName": "FAHTHIZ/OASIS-ROUTE"\n  }\nMCP tools can read outside data.';
+  const prompt = 'OASIS wants to use the "read_wiki_contents" tool from the "deepwiki" MCP server with:\n  {\n    "repoName": "FenXtD/OASIS-ROUTE"\n  }\nMCP tools can read outside data.';
   assert.deepEqual(approvalParts(prompt.split('\n')), [
     { code: false, text: 'OASIS wants to use the "read_wiki_contents" tool from the "deepwiki" MCP server with:' },
-    { code: true, text: '{\n  "repoName": "FAHTHIZ/OASIS-ROUTE"\n}' },
+    { code: true, text: '{\n  "repoName": "FenXtD/OASIS-ROUTE"\n}' },
     { code: false, text: 'MCP tools can read outside data.' }
   ]);
   // A single command line stays one block; prose between blocks splits them.
