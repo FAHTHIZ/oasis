@@ -58,7 +58,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/FAHTHIZ/oasis.git"
+    "url": "https://github.com/FenXtD/oasis.git"
   },
   "keywords": [
     "agent-runtime",
@@ -177,7 +177,7 @@
     "stableTag": "v0.13.0",
     "published": true
   },
-  "homepage": "https://github.com/FAHTHIZ/oasis#readme",
+  "homepage": "https://github.com/FenXtD/oasis#readme",
   "overrides": {
     "@anthropic-ai/sandbox-runtime": {
       "zod": "$zod"
