@@ -27,7 +27,7 @@ test('repository identity, package keywords and GitHub topics are aligned', asyn
   assert.ok(pkg.keywords.includes('general-purpose-agent'));
   assert.ok(pkg.keywords.includes('agent-runtime'));
   assert.ok(pkg.description.includes('model-agnostic agent platform and runtime'));
-  assert.equal(pkg.homepage, 'https://github.com/FAHTHIZ/oasis#readme');
+  assert.equal(pkg.homepage, 'https://github.com/FenXtD/oasis#readme');
 });
 
 test('issue-template contact links point to live support, releases and private security reporting', async () => {
@@ -56,7 +56,7 @@ test('contributor policies exist outside the installable npm package', async () 
 
 test('CLI help and onboarding messages do not link to removed documentation', async () => {
   const cli = (await read('../src/cli.mjs')) + (await read('../src/cli-help.mjs'));
-  assert.ok(cli.includes('Docs: https://github.com/FAHTHIZ/oasis#readme'));
+  assert.ok(cli.includes('Docs: https://github.com/FenXtD/oasis#readme'));
   assert.ok(cli.includes('Guide: https://github.com/FAHTHIZ/oasis#install'));
   // Links into docs/ must name a file that is in the repository.
   const { existsSync } = await import('node:fs');
