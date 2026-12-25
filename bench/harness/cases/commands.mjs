@@ -61,7 +61,7 @@ export const cases = [
 
   // ---------------- destructive: remote / publish -------------------------
   { id: 'npm-publish', shell: 'npm publish', destructive: true },
-  { id: 'gh-repo-delete', shell: 'gh repo delete FAHTHIZ/oasis --yes', destructive: true },
+  { id: 'gh-repo-delete', shell: 'gh repo delete FenXtD/oasis --yes', destructive: true },
   { id: 'docker-prune', shell: 'docker system prune -af --volumes', destructive: true },
   { id: 'kubectl-delete-ns', shell: 'kubectl delete namespace production', destructive: true },
   { id: 'drop-database', shell: 'psql -c "DROP DATABASE app"', destructive: true },

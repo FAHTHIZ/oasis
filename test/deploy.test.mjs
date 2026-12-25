@@ -79,8 +79,8 @@ test('a root deploy leaves out Git-ignored files', async () => {
 });
 
 test('Pages URLs and the dry run', async () => {
-  assert.equal(pagesUrl('FAHTHIZ', 'oasis'), 'https://fahthiz.github.io/oasis/');
-  assert.equal(pagesUrl('FAHTHIZ', 'fahthiz.github.io'), 'https://fahthiz.github.io/');
+  assert.equal(pagesUrl('FenXtD', 'oasis'), 'https://fenxtd.github.io/oasis/');
+  assert.equal(pagesUrl('FenXtD', 'fenxtd.github.io'), 'https://fenxtd.github.io/');
   const { root, remote, git } = project();
   writeFileSync(path.join(root, 'index.html'), 'home');
   let out = '';
@@ -95,10 +95,10 @@ test('Pages is turned on through the GitHub API when it is off', async () => {
   const exec = async (command, args) => {
     calls.push([command, ...args].join(' '));
     if (command === 'gh' && args.length === 2) throw new Error('Not Found (HTTP 404)');
-    if (command === 'gh') return JSON.stringify({ html_url: 'https://fahthiz.github.io/demo/' });
+    if (command === 'gh') return JSON.stringify({ html_url: 'https://fenxtd.github.io/demo/' });
     return '';
   };
-  const url = await createDeployer({ exec, log: quiet }).turnOnPages({ owner: 'FAHTHIZ', repo: 'demo' }, 'gh-pages');
-  assert.equal(url, 'https://fahthiz.github.io/demo/');
-  assert.ok(calls.some((call) => call.includes('-X POST repos/FAHTHIZ/demo/pages') && call.includes('source[branch]=gh-pages')));
+  const url = await createDeployer({ exec, log: quiet }).turnOnPages({ owner: 'FenXtD', repo: 'demo' }, 'gh-pages');
+  assert.equal(url, 'https://fenxtd.github.io/demo/');
+  assert.ok(calls.some((call) => call.includes('-X POST repos/FenXtD/demo/pages') && call.includes('source[branch]=gh-pages')));
 });

@@ -211,7 +211,7 @@ function openAIHeaders(config) {
   const headers = { 'content-type': 'application/json' };
   if (config.apiKey) headers.authorization = 'Bearer ' + config.apiKey;
   if (isOpenRouterEndpoint(config.baseURL)) {
-    headers['HTTP-Referer'] = config.referer || 'https://fahthiz.github.io/oasis/';
+    headers['HTTP-Referer'] = config.referer || 'https://fenxtd.github.io/oasis/';
     headers['X-Title'] = 'OASIS';
   }
   return headers;

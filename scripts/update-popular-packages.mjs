@@ -27,7 +27,7 @@ const KNOWN = 10000;
 const NPM_SOURCE = 'https://cdn.jsdelivr.net/npm/npm-high-impact@1/lib/';
 const PYPI_SOURCE = 'https://hugovk.github.io/top-pypi-packages/top-pypi-packages.min.json';
 const CRATES_SOURCE = 'https://crates.io/api/v1/crates?sort=downloads&per_page=100&page=';
-const USER_AGENT = 'oasis-update-popular-packages (https://github.com/FAHTHIZ/oasis)';
+const USER_AGENT = 'oasis-update-popular-packages (https://github.com/FenXtD/oasis)';
 
 async function text(url) {
   const response = await fetch(url, { headers: { 'user-agent': USER_AGENT } });

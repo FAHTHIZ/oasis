@@ -40,7 +40,7 @@ function fakeExec(calls, { workflow = true, runs = [] } = {}) {
 test('the cloud workflow passes the task, branch and secrets to the OASIS action', () => {
   const yaml = cloudWorkflowYaml();
   assert.match(yaml, /workflow_dispatch:/);
-  assert.match(yaml, /uses: FAHTHIZ\/oasis@main/);
+  assert.match(yaml, /uses: FenXtD\/oasis@main/);
   assert.match(yaml, /prompt: \$\{\{ inputs\.prompt \}\}/);
   assert.match(yaml, /branch: \$\{\{ inputs\.branch \}\}/);
   assert.match(yaml, /api_key: \$\{\{ secrets\.OASIS_API_KEY \}\}/);

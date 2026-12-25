@@ -17,7 +17,7 @@ test('Markdown links become site pages or GitHub source links', () => {
   const docs = new Set(['docs/CONFIGURATION.md', 'docs/README.md']);
   assert.equal(rewriteHref('CONFIGURATION.md#model-providers', 'docs/USER-GUIDE.md', 'docs/user-guide.html', docs), 'configuration.html#model-providers');
   assert.equal(rewriteHref('../CHANGELOG.md', 'docs/FAQ.md', 'docs/faq.html', docs), '../changelog.html');
-  assert.match(rewriteHref('../src/cli.mjs', 'docs/FAQ.md', 'docs/faq.html', docs), /^https:\/\/github\.com\/FAHTHIZ\/oasis\/blob\/main\/src\/cli\.mjs$/);
+  assert.match(rewriteHref('../src/cli.mjs', 'docs/FAQ.md', 'docs/faq.html', docs), /^https:\/\/github\.com\/FenXtD\/oasis\/blob\/main\/src\/cli\.mjs$/);
   assert.equal(rewriteHref('https://example.com', 'docs/FAQ.md', 'docs/faq.html', docs), 'https://example.com');
   assert.equal(rewriteHref('#top', 'docs/FAQ.md', 'docs/faq.html', docs), '#top');
 });

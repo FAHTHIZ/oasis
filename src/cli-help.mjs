@@ -52,7 +52,7 @@ export function printQuickHelp() {
       ['oasis --version', 'Print the version']
     ]),
     '',
-    'Docs: https://github.com/FAHTHIZ/oasis#readme',
+    'Docs: https://github.com/FenXtD/oasis#readme',
     ''
   ].join('\n'));
 }

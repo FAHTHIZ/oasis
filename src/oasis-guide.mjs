@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const WEBSITE = 'https://fahthiz.github.io/oasis/';
+const WEBSITE = 'https://fenxtd.github.io/oasis/';
 const MAX_RESULT_CHARS = 9000;
 
 export const OASIS_GUIDE_DEFINITION = {

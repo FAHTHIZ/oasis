@@ -54,7 +54,7 @@ async function getResponseText(fetchImpl, url, options = {}) {
       redirect: 'manual',
       signal: timer.signal,
       headers: {
-        'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FAHTHIZ/oasis)',
+        'user-agent': 'OasisOSS/' + oasisVersion() + ' (+https://github.com/FenXtD/oasis)',
         accept: options.json ? 'application/vnd.github+json' : 'text/plain, text/markdown, */*;q=0.1'
       }
     });

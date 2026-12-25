@@ -35,7 +35,7 @@ test('/setup-bedrock detects a profile and saves env + pins to user settings', a
 test('/bug drafts an issue URL without sending; aliases and new bundled skills exist', async () => {
   const out = await runBuiltinCommand('bug', 'crash on /resume', { root: process.cwd(), env: process.env });
   assert.match(out.output, /Nothing has been sent/);
-  assert.match(out.output, /github\.com\/FAHTHIZ\/oasis\/issues\/new\?title=Bug%3A%20crash/);
+  assert.match(out.output, /github\.com\/FenXtD\/oasis\/issues\/new\?title=Bug%3A%20crash/);
   assert.equal(COMMAND_ALIASES.feedback, 'bug');
   assert.equal(COMMAND_ALIASES.quit, 'exit');
   assert.equal(COMMAND_ALIASES.new, 'clear');

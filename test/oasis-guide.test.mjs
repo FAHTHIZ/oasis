@@ -45,7 +45,7 @@ test('guides can be read whole or by section', async () => {
   assert.ok(listGuides().some((guide) => guide.name === 'CONFIGURATION'));
   const section = await runOasisGuide(session, { doc: 'configuration', section: 'APInex' });
   assert.match(section.text, /api\.apinex\.bond/);
-  assert.equal(section.url, 'https://fahthiz.github.io/oasis/docs/configuration.html');
+  assert.equal(section.url, 'https://fenxtd.github.io/oasis/docs/configuration.html');
   const missing = await runOasisGuide(session, { doc: 'no-such-guide' });
   assert.match(missing.error, /No guide/);
   assert.ok(missing.guides.includes('USER-GUIDE'));
@@ -55,6 +55,6 @@ test('section splitting ignores headings inside code fences', () => {
   const sections = guideSections('# T\nintro\n## A\n```\n# not a heading\n```\n## B\nb');
   assert.deepEqual(sections.map((item) => item.heading), ['T', 'A', 'B']);
   assert.deepEqual(terms('How do I set up the Telegram gateway?'), ['telegram', 'gateway?'.replace('?', '')]);
-  assert.equal(guideUrl('README'), 'https://fahthiz.github.io/oasis/docs/index.html');
+  assert.equal(guideUrl('README'), 'https://fenxtd.github.io/oasis/docs/index.html');
   assert.ok(searchGuides('spend limits')[0].body.toLowerCase().includes('spend'));
 });

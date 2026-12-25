@@ -56,7 +56,7 @@ test('OpenRouter attribution headers are restricted to actual OpenRouter hosts',
     messages: [{ role: 'user', content: 'x' }],
     fetchImpl: async (_url, options) => { sent = options.headers; return ok(); }
   });
-  assert.equal(sent['HTTP-Referer'], 'https://fahthiz.github.io/oasis/');
+  assert.equal(sent['HTTP-Referer'], 'https://fenxtd.github.io/oasis/');
   assert.equal(sent['X-Title'], 'OASIS');
 });
 
