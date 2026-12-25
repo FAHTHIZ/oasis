@@ -1,7 +1,7 @@
 <a id="readme-top"></a>
 
 <p align="center">
-  <a href="https://github.com/FAHTHIZ/oasis">
+  <a href="https://github.com/FenXtD/oasis">
     <img src="assets/readme/hero.svg" alt="Animated illustration: OASIS, the open agent runtime for any model. A drawn terminal window shows OASIS on a research and analysis request: it plans three research angles, runs three research agents in parallel, checks that every cited page was opened and every number came from code, runs a chart script and saves a report with its sources." width="100%">
   </a>
   <br><sub>Illustration, not a recording. The recordings under <a href="#work-where-you-work">Work where you work</a> are real, unscripted runs.</sub>
@@ -22,10 +22,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FAHTHIZ/oasis/releases/latest"><img alt="Release: stable" src="assets/readme/badge-release.svg" height="28"></a>
+  <a href="https://github.com/FenXtD/oasis/releases/latest"><img alt="Release: stable" src="assets/readme/badge-release.svg" height="28"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="assets/readme/badge-license.svg" height="28"></a>
-  <a href="https://github.com/FAHTHIZ/oasis/actions/workflows/quality.yml"><img alt="Tests: 4,500+" src="assets/readme/badge-tests.svg" height="28"></a>
-  <a href="https://github.com/FAHTHIZ/oasis/actions"><img alt="Checks: every push" src="assets/readme/badge-ci.svg" height="28"></a>
+  <a href="https://github.com/FenXtD/oasis/actions/workflows/quality.yml"><img alt="Tests: 4,500+" src="assets/readme/badge-tests.svg" height="28"></a>
+  <a href="https://github.com/FenXtD/oasis/actions"><img alt="Checks: every push" src="assets/readme/badge-ci.svg" height="28"></a>
   <br>
   <a href="docs/FIRST-RUN.md"><img alt="Node: ≥ 22.19" src="assets/readme/badge-node.svg" height="28"></a>
   <a href="docs/RELEASES.md"><img alt="Runs on: Windows · macOS · Linux" src="assets/readme/badge-platforms.svg" height="28"></a>
@@ -45,10 +45,10 @@
   <a href="docs/EXECUTION-BACKENDS.md"><img alt="Sandbox: Docker · bubblewrap" src="assets/readme/badge-sandbox.svg" height="28"></a>
   <a href="SECURITY.md"><img alt="Security: policy" src="assets/readme/badge-security.svg" height="28"></a>
   <a href="docs/USER-GUIDE.md"><img alt="Docs: user guide" src="assets/readme/badge-docs.svg" height="28"></a>
-  <a href="https://github.com/FAHTHIZ/oasis/stargazers"><img alt="Star: on GitHub" src="assets/readme/badge-stars.svg" height="28"></a>
+  <a href="https://github.com/FenXtD/oasis/stargazers"><img alt="Star: on GitHub" src="assets/readme/badge-stars.svg" height="28"></a>
   <br>
   <a href="CONTRIBUTING.md"><img alt="Pull requests: welcome" src="assets/readme/badge-prs.svg" height="28"></a>
-  <a href="https://github.com/FAHTHIZ/oasis/discussions"><img alt="Community: Discussions" src="assets/readme/badge-discussions.svg" height="28"></a>
+  <a href="https://github.com/FenXtD/oasis/discussions"><img alt="Community: Discussions" src="assets/readme/badge-discussions.svg" height="28"></a>
   <a href="CODE_OF_CONDUCT.md"><img alt="Conduct: be kind" src="assets/readme/badge-conduct.svg" height="28"></a>
 </p>
 
@@ -143,7 +143,7 @@
 </p>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh | sh
 ```
 
 <details>
@@ -153,11 +153,11 @@ curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.
 
 | Method | Command |
 | --- | --- |
-| Windows (PowerShell) | `irm https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.ps1 \| iex` |
-| Android (Termux, experimental) | [Termux quick start](docs/ANDROID-TERMUX.md) · `curl -fsSL https://raw.githubusercontent.com/FAHTHIZ/oasis/main/scripts/install.sh \| sh` |
-| Homebrew | `brew tap fahthiz/oasis https://github.com/FAHTHIZ/oasis && brew install fahthiz/oasis/oasis-cli` |
-| From source | `git clone https://github.com/FAHTHIZ/oasis.git && cd oasis && npm install && npm install --global .` |
-| Desktop app | Installers for Windows, macOS and Linux on [GitHub Releases](https://github.com/FAHTHIZ/oasis/releases) (not yet code-signed, see [Desktop](docs/DESKTOP.md)) |
+| Windows (PowerShell) | `irm https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.ps1 \| iex` |
+| Android (Termux, experimental) | [Termux quick start](docs/ANDROID-TERMUX.md) · `curl -fsSL https://raw.githubusercontent.com/FenXtD/oasis/main/scripts/install.sh \| sh` |
+| Homebrew | `brew tap fahthiz/oasis https://github.com/FenXtD/oasis && brew install fahthiz/oasis/oasis-cli` |
+| From source | `git clone https://github.com/FenXtD/oasis.git && cd oasis && npm install && npm install --global .` |
+| Desktop app | Installers for Windows, macOS and Linux on [GitHub Releases](https://github.com/FenXtD/oasis/releases) (not yet code-signed, see [Desktop](docs/DESKTOP.md)) |
 
 One package gives you the terminal, the web app and every other interface below. The release installers need Node.js 22.19+; Git is optional for those installs and is needed for the from-source checkout (the POSIX installer can also use Git as a release-resolution fallback). Android installation through Termux is experimental; the installer can offer `pkg install nodejs` when Node.js is missing. The install scripts take the latest stable release, ask before changing anything, and finish with `oasis doctor`. Every release ships the npm tarball, the desktop installers and a `SHA256SUMS` file. See [Downloads and releases](docs/RELEASES.md).
 
@@ -506,20 +506,20 @@ Every animation in this README is a plain SVG built by `scripts/readme-art.mjs`,
 ## Community
 
 <p align="center">
-  <a href="https://star-history.com/#FAHTHIZ/oasis&Date">
+  <a href="https://star-history.com/#FenXtD/oasis&Date">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fahthiz/oasis&type=Date&theme=dark">
-      <img alt="Star history of FAHTHIZ/oasis" src="https://api.star-history.com/svg?repos=fahthiz/oasis&type=Date" width="80%">
+      <img alt="Star history of FenXtD/oasis" src="https://api.star-history.com/svg?repos=fahthiz/oasis&type=Date" width="80%">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FAHTHIZ/oasis/graphs/contributors"><img alt="Contributors" src="https://contrib.rocks/image?repo=FAHTHIZ/oasis"></a>
+  <a href="https://github.com/FenXtD/oasis/graphs/contributors"><img alt="Contributors" src="https://contrib.rocks/image?repo=FenXtD/oasis"></a>
 </p>
 
 <p align="center">
-  Questions and ideas go to <a href="https://github.com/FAHTHIZ/oasis/issues">Issues</a>. Code goes through the <a href="CONTRIBUTING.md">Contributing guide</a>. Help is in <a href="SUPPORT.md">Support</a>.
+  Questions and ideas go to <a href="https://github.com/FenXtD/oasis/issues">Issues</a>. Code goes through the <a href="CONTRIBUTING.md">Contributing guide</a>. Help is in <a href="SUPPORT.md">Support</a>.
 </p>
 
 ## Meet Fen
